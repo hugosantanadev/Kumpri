@@ -1,4 +1,4 @@
-# Stack completa: PostgreSQL + API (Spring Boot) + PWA servido pelo Nginx.
+# Stack completa: PostgreSQL + API (Spring Boot) + site de divulgação servido pelo Nginx.
 # Uso: cp .env.example .env  (e defina JWT_SECRET)  →  docker compose up --build
 name: gasmtask
 
@@ -36,8 +36,10 @@ services:
       db:
         condition: service_healthy
 
-  frontend:
-    build: ./frontend
+  site:
+    build:
+      context: .
+      dockerfile: site/Dockerfile
     ports:
       - "3000:80"
     depends_on:

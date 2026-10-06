@@ -1,0 +1,74 @@
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.store {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 10.5rem;
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-4);
+  border: var(--px) solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--inverse);
+  color: var(--on-inverse);
+  text-decoration: none;
+  box-shadow: 0 4px 0 var(--line);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+}
+
+.store:hover {
+  transform: translateY(-1px);
+}
+
+.store:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--line);
+}
+
+.store:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 3px;
+}
+
+.small {
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  opacity: 0.85;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  line-height: 1.1;
+}
+
+.soon {
+  background: var(--paper-sunk);
+  color: var(--pencil);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.soon:hover {
+  transform: none;
+}
+
+.compact .store {
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-3);
+}
+
+.compact .name {
+  font-size: var(--text-m);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store {
+    transition: none;
+  }
+}

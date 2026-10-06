@@ -1,28 +1,33 @@
 # syntax=docker/dockerfile:1
 #
 # Imagem única para publicar o GasmTask num serviço de contêiner (Railway, Render, Fly.io, Koyeb...):
-# o Spring Boot serve a API e o PWA na mesma origem, sem Nginx. Para rodar tudo na própria máquina
-# com Docker, use o docker-compose.yml (Nginx + API + PostgreSQL).
+# o Spring Boot serve a API do app do celular e o site de divulgação (com privacidade, termos e exclusão de
+# conta) na mesma origem, sem Nginx. Para rodar tudo na própria máquina com Docker, use o docker-compose.yml.
 #
 # Variáveis no serviço: DB_URL, DB_USER, DB_PASSWORD, JWT_SECRET e AUTH_COOKIE_SECURE=true.
 # PORT é lida automaticamente. Para as fotos de prova sobreviverem a novas versões, monte um volume em /app/data.
+# Do site (no build): VITE_CONTACT_EMAIL, VITE_PLAY_STORE_URL e VITE_APP_STORE_URL, todas opcionais.
 
-# ---- app (PWA) ----
+# ---- site de divulgação (usa a arte de shared/) ----
 FROM node:24-alpine AS web
-WORKDIR /web
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
-COPY frontend/ ./
-RUN npm run build
+ARG VITE_CONTACT_EMAIL=""
+ARG VITE_PLAY_STORE_URL=""
+ARG VITE_APP_STORE_URL=""
+WORKDIR /build
+COPY shared/ shared/
+COPY site/package.json site/package-lock.json site/
+RUN cd site && npm ci
+COPY site/ site/
+RUN cd site && npm run build
 
-# ---- API com o app dentro ----
+# ---- API com o site dentro ----
 FROM eclipse-temurin:25-jdk AS api
 WORKDIR /workspace
 COPY backend/.mvn/ .mvn/
 COPY backend/mvnw backend/pom.xml ./
 RUN chmod +x mvnw
 COPY backend/src/ src/
-COPY --from=web /web/dist/ src/main/resources/static/
+COPY --from=web /build/site/dist/ src/main/resources/static/
 RUN ./mvnw -B -q -DskipTests package
 
 # ---- runtime ----

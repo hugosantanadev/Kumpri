@@ -1,4 +1,4 @@
-# Contexto do Dockerfile da raiz: só o código-fonte entra na imagem
+# Contexto do Dockerfile da raiz: só o código da API, do site e o shared entram na imagem (o app do celular não)
 **/node_modules
 **/dist
 **/target
@@ -8,3 +8,5 @@
 .vscode
 data
 backend/data
+mobile
+docs

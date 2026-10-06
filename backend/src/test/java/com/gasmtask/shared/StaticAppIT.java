@@ -14,18 +14,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 /**
- * PWA servido pela própria API (imagem única): rotas do app abrem o index.html, arquivos com hash ficam em
- * cache longo, e nada disso abre a API. Os arquivos de teste ficam em src/test/resources/static.
+ * Site de divulgação servido pela própria API (imagem única): as páginas (privacidade, termos, excluir conta)
+ * abrem o index.html, arquivos com hash ficam em cache longo, e nada disso abre a API. Os arquivos de teste
+ * ficam em src/test/resources/static.
  */
 class StaticAppIT extends IntegrationTest {
 
     @Test
-    void rotasDoAppAbremOIndexSemLogin() throws Exception {
-        mvc.perform(get("/semana"))
+    void paginasDoSiteAbremOIndexSemLogin() throws Exception {
+        mvc.perform(get("/privacidade"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
                 .andExpect(header().string("Cache-Control", "no-cache"));
-        String index = mvc.perform(get("/perfil/personagem")).andExpect(status().isOk())
+        String index = mvc.perform(get("/excluir-conta")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertThat(index).contains("<div id=\"root\">");
     }
@@ -35,9 +36,9 @@ class StaticAppIT extends IntegrationTest {
         mvc.perform(get("/assets/app-abc123.js"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"));
-        mvc.perform(get("/manifest.webmanifest"))
+        mvc.perform(get("/robots.txt"))
                 .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith("application/manifest+json"));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN));
         mvc.perform(get("/assets/nao-existe.js")).andExpect(status().isNotFound());
         mvc.perform(get("/icone-que-falta.png")).andExpect(status().isNotFound());
     }

@@ -12,12 +12,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
 
 /**
- * Serve o PWA quando ele vem dentro da imagem (Dockerfile da raiz, em {@code classpath:/static}): API e app na
- * mesma origem, como o Nginx faz no Docker Compose. Sem o app no classpath (desenvolvimento e testes), nada muda.
+ * Serve o site de divulgação quando ele vem dentro da imagem (Dockerfile da raiz, em {@code classpath:/static}):
+ * API e site na mesma origem, como o Nginx faz no Docker Compose. Sem o site no classpath (desenvolvimento e
+ * testes), nada muda.
  * <ul>
  *   <li>arquivos com hash no nome ({@code /assets}) ficam em cache por um ano;</li>
- *   <li>o resto (index.html, service worker, manifest) é sempre revalidado: é assim que uma versão nova chega;</li>
- *   <li>rotas do app sem arquivo (ex.: {@code /semana}) abrem o index.html e o React Router decide a tela;
+ *   <li>o resto (index.html, ícones) é sempre revalidado: é assim que uma versão nova chega;</li>
+ *   <li>páginas sem arquivo (ex.: {@code /privacidade}) abrem o index.html e o React Router decide a página;
  *       rotas da API nunca caem aqui (os controllers vêm antes) e arquivo que falta continua 404.</li>
  * </ul>
  */

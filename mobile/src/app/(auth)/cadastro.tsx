@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Linking } from 'react-native'
 import { router } from 'expo-router'
 
+import { SITE_URL } from '../../api/config'
 import { asApiError, type ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/context'
 import { Button } from '../../components/Button'
@@ -90,7 +92,15 @@ export default function RegisterScreen() {
         error={error?.fieldErrors.referralCode}
       />
       <Text variant="xs" tone="pencil">
-        Ao criar a conta, você concorda com os Termos de uso e a Política de privacidade do GasmTask.
+        Ao criar a conta, você concorda com os{' '}
+        <Text variant="xsBold" tone="pen" accessibilityRole="link" onPress={() => void Linking.openURL(`${SITE_URL}/termos`)}>
+          Termos de uso
+        </Text>{' '}
+        e a{' '}
+        <Text variant="xsBold" tone="pen" accessibilityRole="link" onPress={() => void Linking.openURL(`${SITE_URL}/privacidade`)}>
+          Política de privacidade
+        </Text>{' '}
+        do GasmTask.
       </Text>
       <Button block disabled={submitting || displayName.trim().length < 2 || !email || password.length < 8} onPress={() => void submit()}>
         {submitting ? 'Criando…' : 'Criar conta'}
