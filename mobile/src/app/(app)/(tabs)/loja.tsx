@@ -5,9 +5,12 @@ import { useQueryClient } from '@tanstack/react-query'
 
 import type { InventoryItem, StoreItem, StoreItemCategory } from '@shared/api/types'
 import { itemKind, SLOT_LABEL } from '@shared/lib/collection'
-import { plural } from '@shared/lib/days'
+import { safeTimeZone } from '@shared/lib/datetime'
+import { formatShortDate, plural, todayIso } from '@shared/lib/days'
+import { SEASON_LABEL, seasonEndsOn } from '@shared/lib/seasons'
 
 import { asApiError } from '../../../api/errors'
+import { useCurrentUser } from '../../../auth/context'
 import { Button } from '../../../components/Button'
 import { Empty, ErrorBox, Loading } from '../../../components/Feedback'
 import { Icon } from '../../../components/Icon'
@@ -161,6 +164,21 @@ function FreezeCard({ balance }: { balance: number }) {
   )
 }
 
+/** "Só até 02/11": itens de época saem da loja quando a época acaba. */
+function SeasonTag({ item }: { item: StoreItem }) {
+  const { colors } = useTheme()
+  const user = useCurrentUser()
+  const ends = item.season ? seasonEndsOn(item.season, todayIso(safeTimeZone(user.timeZone))) : null
+  if (!item.season || !ends) return null
+  return (
+    <View style={[styles.seasonTag, { backgroundColor: colors.coinSoft, borderColor: colors.line }]}>
+      <Text variant="xsBold">
+        {SEASON_LABEL[item.season]} · só até {formatShortDate(ends)}
+      </Text>
+    </View>
+  )
+}
+
 function StoreItemCard({ item, balance, onBuy }: { item: StoreItem; balance: number; onBuy: () => void }) {
   const { colors } = useTheme()
   const missing = item.price - balance
@@ -176,6 +194,7 @@ function StoreItemCard({ item, balance, onBuy }: { item: StoreItem; balance: num
       <Text variant="xs" tone="pencil">
         {itemKind(item)}
       </Text>
+      {item.season && !item.owned && <SeasonTag item={item} />}
       <Text variant="small" style={styles.flex}>
         {item.description}
       </Text>
@@ -325,6 +344,7 @@ const styles = StyleSheet.create({
   card: { width: '47%', flexGrow: 1, gap: 4, padding: space[3], borderWidth: 2, borderRadius: radius.m },
   cardFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space[2], marginTop: space[2] },
   price: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  seasonTag: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 1, borderWidth: 1, borderRadius: 4 },
   freeze: { padding: space[3], gap: space[3] },
   freezeTop: { flexDirection: 'row', gap: space[3] },
   freezeIcon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: radius.s },

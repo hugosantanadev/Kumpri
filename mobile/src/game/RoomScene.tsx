@@ -1,17 +1,18 @@
 import { memo, useMemo, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import Svg, { Polygon, Rect } from 'react-native-svg'
 
 import type { EquipmentTrack, Period } from '@shared/api/types'
 import { CHARACTER_HEIGHT } from '@shared/game/pixel/art/character'
+import { COFFEE_CUP } from '@shared/game/pixel/art/furniture'
 import { windowSprite } from '@shared/game/pixel/art/scenery'
-import { FLOOR_Y, PLAYER_SPOT, ROOM_HEIGHT, ROOM_WIDTH, WINDOW_SPOT, roomLayout } from '@shared/game/pixel/room'
+import { COFFEE_SPOT, FLOOR_Y, PLAYER_SPOT, ROOM_HEIGHT, ROOM_WIDTH, WINDOW_SPOT, roomLayout } from '@shared/game/pixel/room'
 import { spriteSize } from '@shared/game/pixel/sprite'
 
 import { useTheme } from '../theme/ThemeProvider'
 import { PX, radius } from '../theme/tokens'
 import { Avatar } from './Avatar'
-import { Placed } from './PixelSprite'
+import { PixelSprite, Placed } from './PixelSprite'
 
 type Props = {
   /** Degrau de cada trilha de melhoria. */
@@ -24,6 +25,8 @@ type Props = {
   sleeping?: boolean
   /** Livros terminados: lombadas na prateleira da parede. */
   books?: number
+  /** Café pronto no chão: tocar nele toma o café. */
+  onCoffee?: () => void
   label?: string
 }
 
@@ -46,6 +49,7 @@ export function RoomScene({
   strength,
   sleeping = false,
   books = 0,
+  onCoffee,
   label = 'Ilustração do seu quarto',
 }: Props) {
   const { colors } = useTheme()
@@ -60,16 +64,15 @@ export function RoomScene({
   )
   const lamp = night ? placements.find((placement) => placement.key === 'decor-lamp_desk') : undefined
 
+  const coffeeSize = spriteSize(COFFEE_CUP)
+
   return (
     <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={label}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width - PX * 2)}
       style={[styles.frame, { borderColor: colors.line, backgroundColor: WALL }]}
     >
       {width > 0 && (
-        <View style={{ width, height: ROOM_HEIGHT * scale }}>
+        <View style={{ width, height: ROOM_HEIGHT * scale }} accessible accessibilityRole="image" accessibilityLabel={label}>
           <StaticRoom placements={placements} period={period} width={width} />
           <View
             style={{
@@ -98,6 +101,21 @@ export function RoomScene({
             </Svg>
           )}
         </View>
+      )}
+      {width > 0 && onCoffee && (
+        <Pressable
+          onPress={onCoffee}
+          accessibilityRole="button"
+          accessibilityLabel="Tomar o café: a próxima tarefa da hora seguinte rende uma moeda a mais"
+          hitSlop={12}
+          style={{
+            position: 'absolute',
+            left: COFFEE_SPOT.x * scale,
+            top: (COFFEE_SPOT.bottom - coffeeSize.height) * scale,
+          }}
+        >
+          <PixelSprite sprite={COFFEE_CUP} scale={scale} />
+        </Pressable>
       )}
     </View>
   )

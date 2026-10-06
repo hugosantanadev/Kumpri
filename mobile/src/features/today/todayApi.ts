@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 
 import { apiRequest } from '../../api/client'
-import type { CompletionResult, Occurrence, ProofAttached, Today } from '@shared/api/types'
+import type { CompletionResult, Occurrence, ProofAttached, Spices, Today } from '@shared/api/types'
 import { useCurrentUser } from '../../auth/context'
 import { writeSeenRank } from '../../game/rankMemory'
 import { publishReward } from '../../game/rewardFeedback'
@@ -33,6 +33,18 @@ export function useRefreshPlan() {
     void queryClient.invalidateQueries({ queryKey: ['rank'] })
     void queryClient.invalidateQueries({ queryKey: ['streak'] })
   }
+}
+
+/** Toma o café pronto do quarto: a próxima conclusão da hora seguinte rende uma moeda a mais. */
+export function useDrinkCoffee() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiRequest<Spices>('/coffee/drink', { method: 'POST' }),
+    onSuccess: (spices) => {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined)
+      queryClient.setQueryData<Today>(todayKey, (today) => (today ? { ...today, spices } : today))
+    },
+  })
 }
 
 /** "Fazer hoje": põe a meta da semana no plano de hoje. */

@@ -22,6 +22,7 @@ export default function RegisterScreen() {
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [referralCode, setReferralCode] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
 
@@ -29,7 +30,13 @@ export default function RegisterScreen() {
     setSubmitting(true)
     setError(null)
     try {
-      await register({ displayName: displayName.trim(), email: email.trim(), password, timeZone: deviceTimeZone() })
+      await register({
+        displayName: displayName.trim(),
+        email: email.trim(),
+        password,
+        timeZone: deviceTimeZone(),
+        referralCode: referralCode.trim() || null,
+      })
     } catch (err) {
       setError(asApiError(err))
       setSubmitting(false)
@@ -72,6 +79,15 @@ export default function RegisterScreen() {
         autoComplete="new-password"
         textContentType="newPassword"
         error={error?.fieldErrors.password}
+      />
+      <Field
+        label="Código de convite"
+        hint="Opcional. Se um amigo te convidou, ele ganha um pet quando você cumprir o primeiro dia."
+        value={referralCode}
+        onChangeText={(text) => setReferralCode(text.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 8))}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        error={error?.fieldErrors.referralCode}
       />
       <Text variant="xs" tone="pencil">
         Ao criar a conta, você concorda com os Termos de uso e a Política de privacidade do GasmTask.

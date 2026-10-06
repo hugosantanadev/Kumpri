@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native'
+import { Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -23,7 +23,15 @@ import { Screen } from '../../../components/Screen'
 import { Sheet } from '../../../components/Sheet'
 import { Text } from '../../../components/Text'
 import { ToggleGroup } from '../../../components/ToggleGroup'
-import { useDeleteAccount, useExportData, useProfile, useUpdateProfile, type ProfileChanges } from '../../../features/profile/profileApi'
+import {
+  useDeleteAccount,
+  useExportData,
+  useProfile,
+  useReferrals,
+  useUpdateProfile,
+  type ProfileChanges,
+} from '../../../features/profile/profileApi'
+import { ItemSticker } from '../../../features/store/ItemSticker'
 import { useMyRank } from '../../../features/ranking/rankingApi'
 import { enableNotifications, notificationsAllowed } from '../../../features/reminders/ReminderScheduler'
 import { useReminderSettings, useUpdateReminderSettings } from '../../../features/reminders/remindersApi'
@@ -43,6 +51,9 @@ export default function ProfileScreen() {
       <Shortcuts />
       <Section title="Jogador">
         <ProfileForm key={`${profile.displayName}|${profile.rankingVisible}`} profile={profile} />
+      </Section>
+      <Section title="Convide amigos">
+        <InviteSection />
       </Section>
       <Section title="Aparência">
         <AppearanceSection />
@@ -172,6 +183,45 @@ function ProfileForm({ profile }: { profile: User }) {
           </Text>
         )}
       </View>
+    </View>
+  )
+}
+
+/** Código de convite: quem entra com ele e cumpre o primeiro dia dá um pet para o seu quarto. */
+function InviteSection() {
+  const { colors } = useTheme()
+  const referrals = useReferrals()
+  if (!referrals.data) return referrals.isPending ? <Loading /> : null
+  const { code, invited, fulfilled, pets } = referrals.data
+  const share = () =>
+    void Share.share({
+      message: `Estou usando o GasmTask para cumprir minhas tarefas e evoluir meu personagem. Entra com o meu código ${code} e me ajuda a ganhar um pet! ${SITE_URL}`,
+    })
+  return (
+    <View style={styles.form}>
+      <Text variant="small" tone="pencil">
+        Quando alguém entra com o seu código e cumpre o primeiro dia, você ganha um pet para o quarto: o gato no primeiro amigo e
+        o cachorro no segundo.
+      </Text>
+      <View style={[styles.code, { borderColor: colors.line, backgroundColor: colors.paperSunk }]}>
+        <Text variant="title" accessibilityLabel={`Seu código: ${code.split('').join(' ')}`}>
+          {code}
+        </Text>
+        <Button small variant="secondary" onPress={share}>
+          Compartilhar
+        </Button>
+      </View>
+      <Text variant="small">
+        {invited === 0
+          ? 'Ninguém entrou com o seu código ainda.'
+          : `${invited} ${invited === 1 ? 'pessoa entrou' : 'pessoas entraram'} com o seu código; ${fulfilled} já ${fulfilled === 1 ? 'cumpriu' : 'cumpriram'} o primeiro dia.`}
+      </Text>
+      {pets.map((pet) => (
+        <View key={pet.code} style={styles.row}>
+          <ItemSticker item={pet} />
+          <Text variant="smallBold">{pet.name} está na sua coleção</Text>
+        </View>
+      ))}
     </View>
   )
 }
@@ -398,4 +448,5 @@ const styles = StyleSheet.create({
   fact: { flexDirection: 'row', justifyContent: 'space-between', gap: space[3], paddingVertical: space[2], borderBottomWidth: 1 },
   factValue: { flexShrink: 1, textAlign: 'right' },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[2] },
+  code: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3], padding: space[3], borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.m },
 })

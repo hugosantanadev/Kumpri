@@ -114,6 +114,8 @@ function Completed({ event }: { event: Extract<RewardEvent, { kind: 'completed' 
   if (reward.onTimeBonus > 0) parts.push(`${reward.onTimeBonus} pelo horário`)
   if (reward.proofBonus > 0) parts.push(`${reward.proofBonus} pela foto`)
   if (reward.equipmentBonus > 0) parts.push(`${reward.equipmentBonus} das melhorias`)
+  if (reward.trendingBonus > 0) parts.push(`${reward.trendingBonus} da categoria em alta`)
+  if (reward.coffeeBonus > 0) parts.push(`${reward.coffeeBonus} do café`)
   return (
     <>
       <Text variant="heading">Feito: {event.title}</Text>

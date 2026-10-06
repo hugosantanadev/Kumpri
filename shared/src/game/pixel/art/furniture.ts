@@ -218,4 +218,113 @@ export const FURNITURE: Record<string, Sprite> = {
     ],
     palette: { k: INK, a: '#73eff7', A: '#41a6f6', o: '#ef7d57', O: '#b13e53', y: '#ffcd75', Y: '#e8a33d', z: '#f4f4f4', g: '#38b764', s: '#ffe08a' },
   },
+  // ---------------------------------------------------------------- pets (por indicação)
+  pet_cat: {
+    rows: [
+      'k.......k..',
+      'kgk...kgk..',
+      'kggkkkggk..',
+      'kgegggegk..',
+      'kgggpgggk..',
+      '.kgggggk...',
+      '.kgwwwgk.k.',
+      'kggwwwggkgk',
+      'kggwwwggkgk',
+      'kgggggggkk.',
+      '.kkkkkkkk..',
+    ],
+    palette: { k: INK, g: '#94b0c2', e: '#38b764', p: '#e8558e', w: '#f4f4f4' },
+  },
+  pet_dog: {
+    rows: [
+      '..kkkkkk..',
+      '.kbbbbbbk.',
+      'kBkbbbbkBk',
+      'kBkebbekBk',
+      'kBbbnnbbBk',
+      '.kkbwwbkk.',
+      '..kbbbbk..',
+      '.kbbwwbbk.',
+      '.kbbwwbbk.',
+      '.kbbbbbbk.',
+      '..kk..kk..',
+    ],
+    palette: { k: INK, b: WOOD, B: '#7a4a2a', e: INK, n: INK, w: '#f4e4c2' },
+  },
+  // ---------------------------------------------------------------- itens de época
+  school_backpack: {
+    rows: [
+      '...kkkk...',
+      '..k....k..',
+      '.kkkkkkkk.',
+      'kbbbbbbbbk',
+      'kbBBBBBBbk',
+      'kbBByyBBbk',
+      'kbbbbbbbbk',
+      'kbkkkkkkbk',
+      'kbkbbbbkbk',
+      'kbkkkkkkbk',
+      '.kkkkkkkk.',
+    ],
+    palette: { k: INK, b: '#3b5dc9', B: '#29366f', y: '#ffcd75' },
+  },
+  carnival_garland: garland(),
+  pumpkin_lantern: {
+    rows: [
+      '.....g.....',
+      '....kgk....',
+      '..kkkkkkk..',
+      '.koooOoook.',
+      'koyyoOoyyok',
+      'koooOOOoook',
+      'koyoyoyoyok',
+      '.kooyyyook.',
+      '..kkkkkkk..',
+    ],
+    palette: { k: INK, g: '#38b764', o: '#ef7d57', O: '#c0532f', y: '#ffcd75' },
+  },
+  xmas_tree: {
+    rows: [
+      '.....y.....',
+      '....kyk....',
+      '....kgk....',
+      '...kgggk...',
+      '...kgrgk...',
+      '..kgggggk..',
+      '..kggbggk..',
+      '.kgggggggk.',
+      '.kgrgggygk.',
+      'kgggggggggk',
+      'kggggggggbk',
+      'kkkkkkkkkkk',
+      '....kwk....',
+      '...kRRRk...',
+      '...kkkkk...',
+    ],
+    palette: { k: INK, y: '#ffcd75', g: '#257179', r: '#b13e53', b: '#73eff7', w: WOOD_DARK, R: '#b13e53' },
+  },
+
+}
+
+/** Varal de serpentina: oito bandeirinhas num cordão, com confete caindo. */
+function garland(): Sprite {
+  const colors = 'abcd'
+  const flags = Array.from({ length: 8 }, (_, index) => colors[index % 4])
+  const confetti = '..e.....f......e....f.......e...'
+  return {
+    rows: [
+      'k'.repeat(32),
+      flags.map((color) => `${color.repeat(3)}.`).join(''),
+      flags.map((color) => `.${color}..`).join(''),
+      confetti,
+      [...confetti].reverse().join(''),
+    ],
+    palette: { k: INK, a: '#b13e53', b: '#ffcd75', c: '#38b764', d: '#3b5dc9', e: '#e8558e', f: '#73eff7' },
+  }
+}
+
+/** Café pronto no quarto (copo de viagem com vapor): aparece depois de uma tarefa concluída no horário. */
+export const COFFEE_CUP: Sprite = {
+  rows: ['.g..g.', '..g..g', 'kkkkkk', 'kwwwwk', 'kbbbbk', 'kbbbbk', 'kwwwwk', '.kwwk.', '.kkkk.'],
+  palette: { k: INK, g: '#c2cddb', w: '#f4f4f4', b: '#b4693a' },
 }

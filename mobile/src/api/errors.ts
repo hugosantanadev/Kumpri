@@ -49,10 +49,17 @@ const MESSAGES: Record<string, string> = {
   PLAN_LIMIT_REACHED: 'Seu plano chegou ao limite desse recurso.',
   EQUIPMENT_LOCKED: 'Compre antes o degrau anterior dessa melhoria.',
   FREEZE_LIMIT_REACHED: 'Você já guardou o máximo de protetores de sequência.',
+  OUTING_ALREADY_COLLECTED: 'Esse presente já foi pego.',
+  READING_LIMIT_REACHED: 'Você já está lendo 3 livros. Termine ou tire um antes de começar outro.',
+  BOOK_ALREADY_FINISHED: 'Esse livro já está na estante.',
+  PAGE_OUT_OF_RANGE: 'A página passa do total do livro.',
+  NO_COFFEE: 'Não há café pronto. Conclua uma tarefa no horário para aparecer um.',
+  SEASON_OVER: 'Esse item é de época e não está à venda agora.',
+  REFERRAL_NOT_FOUND: 'Código de convite não encontrado. Confira com quem te convidou ou deixe em branco.',
 }
 
 /** Códigos em que o texto do servidor é mais específico que o genérico (diz o dia ou o limite). */
-const DETAIL_FIRST = new Set(['DAY_LOCKED', 'DAILY_LIMIT_REACHED', 'PLAN_LIMIT_REACHED', 'ITEM_NOT_FOR_ROOM'])
+const DETAIL_FIRST = new Set(['DAY_LOCKED', 'DAILY_LIMIT_REACHED', 'PLAN_LIMIT_REACHED', 'ITEM_NOT_FOR_ROOM', 'PAGE_OUT_OF_RANGE', 'INVALID_SCHEDULE'])
 
 export function messageFor(code: string, detail?: string): string {
   if (detail && DETAIL_FIRST.has(code)) return detail

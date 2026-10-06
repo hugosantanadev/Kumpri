@@ -5,12 +5,17 @@ import { File, Paths } from 'expo-file-system'
 import * as Sharing from 'expo-sharing'
 
 import { apiRequest, endSession } from '../../api/client'
-import type { User } from '@shared/api/types'
+import type { Referrals, User } from '@shared/api/types'
 import { useAuth } from '../../auth/context'
 
 export type ProfileChanges = Partial<Pick<User, 'displayName' | 'timeZone' | 'rankingVisible'>>
 
 const profileKey = ['me'] as const
+
+/** Convites: o código, quem entrou com ele e os pets ganhos. */
+export function useReferrals() {
+  return useQuery({ queryKey: ['referrals'], queryFn: ({ signal }) => apiRequest<Referrals>('/me/referrals', { signal }) })
+}
 
 /** Hooks de dados do perfil: as telas não falam com a API diretamente. */
 export function useProfile(initial: User) {

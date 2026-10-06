@@ -41,12 +41,22 @@ const DECOR_SPOT: Record<string, Anchor> = {
   aquarium_small: { x: 78, bottom: 70 },
   lamp_desk: { x: 79, bottom: 51 },
   mug_coffee: { x: 46, bottom: 51 },
+  // Pets (por indicação): o gato na frente da cadeira, o cachorro deitado na frente do pufe
+  pet_cat: { x: 72, bottom: 71 },
+  pet_dog: { x: 98, bottom: 71 },
+  // Itens de época
+  carnival_garland: { x: 22, bottom: 6, layer: 'wall' },
+  school_backpack: { x: 36, bottom: 67 },
+  pumpkin_lantern: { x: 28, bottom: 70 },
+  xmas_tree: { x: 117, bottom: 57 },
 }
 
 /** Prateleira dos livros terminados: na parede, entre o pôster e a janela. */
 const READING_SHELF_SPOT: Anchor = { x: 27, bottom: 33, layer: 'wall' }
 
 export const WINDOW_SPOT = { x: 56, y: 6 }
+/** Onde aparece o café pronto (no chão, ao lado do personagem). */
+export const COFFEE_SPOT = { x: 48, bottom: 66 }
 export const PLAYER_SPOT = { x: 56, bottom: 66 }
 
 function place(key: string, sprite: Sprite, anchor: Anchor): Placement {

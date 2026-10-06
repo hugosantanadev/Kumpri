@@ -80,6 +80,7 @@ export default function TodayScreen() {
         wearing={wornCodes(character.data)}
         state={character.data?.state ?? 'IDLE'}
         strength={strength}
+        spices={data?.spices}
         title={character.data?.activeTitle ?? user.activeTitle}
       />
       {today.isPending && <Loading label="Carregando o dia…" />}

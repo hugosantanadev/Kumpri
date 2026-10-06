@@ -10,6 +10,8 @@ export type User = {
   /** Código do título exibido (ex.: STUDY_MASTER); null sem título. */
   activeTitle: TitleCode | null
   plan: Plan
+  /** Código de convite para compartilhar. */
+  referralCode: string
 }
 
 /** Plano da conta. Hoje todo mundo é FREE e os limites estão desligados; o PRO é a base do SaaS. */
@@ -169,7 +171,22 @@ export type Today = {
   weeklyGoals: WeeklyGoal[]
   /** Saída da noite com o presente por pegar; null se não houver. */
   pendingOuting: Outing | null
+  spices: Spices
 }
+
+/** Categoria em alta do dia e o café do quarto (pronto para tomar ou já tomado, valendo até `activeUntil`). */
+export type Spices = {
+  trending: TaskCategory
+  trendingBonus: number
+  coffeeReady: boolean
+  readyUntil: string | null
+  coffeeActive: boolean
+  activeUntil: string | null
+  coffeeBonus: number
+}
+
+/** Convites: o código, quantos entraram com ele, quantos cumpriram o primeiro dia e os pets ganhos. */
+export type Referrals = { code: string; invited: number; fulfilled: number; pets: StoreItem[] }
 
 export type OutingDestination = 'LIBRARY' | 'GYM' | 'BOOKSTORE' | 'PARK' | 'ROOFTOP' | 'OFFICE' | 'MARKET' | 'SQUARE'
 
@@ -278,6 +295,10 @@ export type Reward = {
   onTimeBonus: number
   proofBonus: number
   equipmentBonus: number
+  /** Moedas a mais da categoria em alta do dia. */
+  trendingBonus: number
+  /** Moeda a mais do café tomado na hora anterior. */
+  coffeeBonus: number
   totalCoins: number
 }
 
@@ -335,7 +356,11 @@ export type StoreItem = {
   /** Só nas melhorias: a trilha e o degrau (1 a 3). */
   track: EquipmentTrack | null
   tier: number | null
+  /** Item de época: só à venda dentro da janela da época. */
+  season: Season | null
 }
+
+export type Season = 'BACK_TO_SCHOOL' | 'CARNIVAL' | 'HALLOWEEN' | 'CHRISTMAS'
 
 /** Uma trilha de melhoria: degrau atual (0 = começo), o próximo à venda e o bônus por tarefa. */
 export type EquipmentStatus = {
