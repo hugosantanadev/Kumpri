@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.UUID;
 
 import com.gasmtask.achievement.service.AchievementService;
+import com.gasmtask.books.domain.BookTipReason;
+import com.gasmtask.books.service.BookService;
+import com.gasmtask.character.domain.Attribute;
+import com.gasmtask.character.dto.AttributeGainResponse;
 import com.gasmtask.challenge.service.ChallengeService;
 import com.gasmtask.challenge.service.ChallengeService.ChallengeResult;
 import com.gasmtask.character.service.AttributeService;
@@ -70,6 +74,7 @@ public class TaskCompletionService {
     private final EquipmentService equipment;
     private final TaskRepository tasks;
     private final WeeklyGoalService weeklyGoals;
+    private final BookService books;
 
     public TaskCompletionService(TaskOccurrenceRepository occurrences, ProofRepository proofs, FileStorage storage,
                                  WalletService wallet, StreakService streaks, DayClosingService closing,
@@ -77,7 +82,7 @@ public class TaskCompletionService {
                                  OccurrenceMapper mapper, AchievementService achievements,
                                  ProgressionService progression, AttributeService attributes,
                                  ChallengeService challenges, EquipmentService equipment, TaskRepository tasks,
-                                 WeeklyGoalService weeklyGoals) {
+                                 WeeklyGoalService weeklyGoals, BookService books) {
         this.occurrences = occurrences;
         this.proofs = proofs;
         this.storage = storage;
@@ -95,6 +100,7 @@ public class TaskCompletionService {
         this.equipment = equipment;
         this.tasks = tasks;
         this.weeklyGoals = weeklyGoals;
+        this.books = books;
     }
 
     @Transactional
@@ -158,6 +164,11 @@ public class TaskCompletionService {
         if (challenge.xp().isPresent()) {
             xp = xp.then(challenge.xp().get());
         }
+        AttributeGainResponse gain = attributes.gainFrom(userId, occurrence.getCategory(), reward.points());
+        // Cada nível de Sabedoria (leitura) traz uma dica de livro
+        var bookTip = gain.leveledUp() && gain.status().attribute() == Attribute.WISDOM
+                ? books.giveFor(userId, occurrence.getCategory(), BookTipReason.WISDOM).orElse(null)
+                : null;
         return new CompletionResponse(
                 mapper.toResponse(occurrence, today, false),
                 onTime,
@@ -167,8 +178,9 @@ public class TaskCompletionService {
                 new CompletionResponse.StreakChange(streak.current(), streak.longest(), dayFulfilledNow),
                 achievements.evaluate(userId, streak.longest()),
                 xp.toResponse(),
-                attributes.gainFrom(userId, occurrence.getCategory(), reward.points()),
-                challenge.completed());
+                gain,
+                challenge.completed(),
+                bookTip);
     }
 
     /** RN20: a prova pode vir depois da conclusão, até o fim do mesmo dia; o bônus é pago uma vez. */

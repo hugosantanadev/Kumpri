@@ -15,8 +15,9 @@ import com.gasmtask.character.domain.CharacterState;
 import com.gasmtask.character.domain.CharacterStateResolver;
 import com.gasmtask.character.domain.PlayerCharacter;
 import com.gasmtask.character.domain.Title;
-import com.gasmtask.character.dto.TitleResponse;
+import com.gasmtask.character.dto.AttributeResponse;
 import com.gasmtask.character.dto.CharacterResponse;
+import com.gasmtask.character.dto.TitleResponse;
 import com.gasmtask.character.repository.CharacterEquipmentRepository;
 import com.gasmtask.character.repository.PlayerCharacterRepository;
 import com.gasmtask.planning.repository.TaskOccurrenceRepository;
@@ -65,11 +66,15 @@ public class CharacterService {
         ZonedDateTime now = calendar.now(users.timeInfo(userId).zone());
         CharacterState state = CharacterStateResolver.resolve(
                 occurrences.findByUserIdAndOccurrenceDate(userId, now.toLocalDate()), now.toLocalTime());
+        List<AttributeResponse> sheet = attributes.attributes(userId);
+        int intelligence = sheet.stream().filter(status -> status.attribute() == Attribute.INTELLIGENCE)
+                .mapToInt(AttributeResponse::level).findFirst().orElse(1);
         return new CharacterResponse(state, Arrays.stream(CharacterSlot.values())
                 .map(slot -> new CharacterResponse.Slot(slot, bySlot.containsKey(slot)
                         ? mapper.toResponse(bySlot.get(slot).getInventoryItem(), false, slot)
                         : null))
-                .toList(), attributes.attributes(userId), titles(userId), users.getProfile(userId).activeTitle());
+                .toList(), sheet, titles(userId), users.getProfile(userId).activeTitle(),
+                CharacterResponse.CareerResponse.of(intelligence));
     }
 
     @Transactional

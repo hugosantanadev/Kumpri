@@ -1,5 +1,6 @@
 package com.gasmtask.economy.repository;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import com.gasmtask.economy.domain.CoinTransaction;
@@ -18,6 +19,10 @@ public interface CoinTransactionRepository extends JpaRepository<CoinTransaction
     boolean existsByChestId(UUID chestId);
 
     boolean existsByGoalResultId(UUID goalResultId);
+
+    boolean existsByUserIdAndEventDateAndReason(UUID userId, LocalDate eventDate, CoinTransactionReason reason);
+
+    boolean existsByOutingId(UUID outingId);
 
     Page<CoinTransaction> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
 }

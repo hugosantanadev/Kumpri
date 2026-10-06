@@ -167,6 +167,37 @@ export type Today = {
   pendingChest: Chest | null
   /** Metas da semana ("Java 1/3"), com o atalho "Fazer hoje". */
   weeklyGoals: WeeklyGoal[]
+  /** Saída da noite com o presente por pegar; null se não houver. */
+  pendingOuting: Outing | null
+}
+
+export type OutingDestination = 'LIBRARY' | 'GYM' | 'BOOKSTORE' | 'PARK' | 'ROOFTOP' | 'OFFICE' | 'MARKET' | 'SQUARE'
+
+/** `story`: qual das histórias do destino. `item.owned` diz se a pessoa já tem a decoração. */
+export type Outing = {
+  id: string
+  date: string
+  destination: OutingDestination
+  story: number
+  coins: number
+  item: StoreItem | null
+  book: BookTip | null
+}
+
+export type CollectedOuting = { outing: Outing; coins: number; itemGranted: boolean; walletBalance: number }
+
+export type BookTipReason = 'WISDOM' | 'OUTING' | 'WELCOME'
+
+/** Dica de livro do catálogo; `link` já vem com a tag de afiliado, quando houver. */
+export type BookTip = {
+  code: string
+  title: string
+  author: string
+  category: TaskCategory
+  pitch: string
+  link: string
+  reason: BookTipReason
+  createdAt: string | null
 }
 
 /**
@@ -218,6 +249,8 @@ export type CompletionResult = {
   xp: XpChange
   attribute: { gained: number; leveledUp: boolean; status: AttributeStatus; unlockedTitles: TitleCode[] }
   completedChallenges: DailyChallenge[]
+  /** Dica de livro ganha agora, ao subir de nível em Sabedoria. */
+  bookTip: BookTip | null
 }
 
 export type ProofAttached = {
@@ -291,6 +324,18 @@ export type CharacterView = {
   attributes: AttributeStatus[]
   titles: TitleStatus[]
   activeTitle: TitleCode | null
+  career: CareerStatus
+}
+
+/** Carreira pelo nível de Inteligência; o salário entra a cada dia cumprido. */
+export type Career = 'STUDENT' | 'INTERN' | 'JUNIOR' | 'MID' | 'SENIOR'
+
+export type CareerStatus = {
+  code: Career
+  salary: number
+  next: Career | null
+  nextLevel: number | null
+  nextSalary: number | null
 }
 
 /** Títulos ganhos ao treinar atributos: três por atributo, nos níveis 3, 6 e 10. */

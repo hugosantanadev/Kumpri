@@ -1,6 +1,7 @@
 package com.gasmtask.economy.service;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import com.gasmtask.economy.domain.CoinTransaction;
@@ -94,6 +95,37 @@ public class WalletService {
             wallets.credit(userId, amount, now);
         }
         return true;
+    }
+
+    /** Paga o salário da carreira de um dia cumprido, uma vez por dia (restrição única no banco). */
+    @Transactional
+    public boolean creditSalary(UUID userId, LocalDate date, int amount) {
+        if (amount <= 0 || transactions.existsByUserIdAndEventDateAndReason(userId, date, CoinTransactionReason.SALARY)) {
+            return false;
+        }
+        Instant now = calendar.now();
+        transactions.save(CoinTransaction.salary(userId, date, amount, now));
+        credit(userId, amount, now);
+        return true;
+    }
+
+    /** Paga as moedas do presente de uma saída da noite, uma vez por saída. */
+    @Transactional
+    public boolean creditOuting(UUID userId, UUID outingId, int amount) {
+        if (amount <= 0 || transactions.existsByOutingId(outingId)) {
+            return false;
+        }
+        Instant now = calendar.now();
+        transactions.save(CoinTransaction.outing(userId, outingId, amount, now));
+        credit(userId, amount, now);
+        return true;
+    }
+
+    private void credit(UUID userId, int amount, Instant now) {
+        if (wallets.credit(userId, amount, now) == 0) {
+            wallets.saveAndFlush(Wallet.open(userId, now));
+            wallets.credit(userId, amount, now);
+        }
     }
 
     /** Debita um protetor de sequência. Sem saldo, lança INSUFFICIENT_COINS e nada muda. */

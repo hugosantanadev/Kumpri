@@ -1,6 +1,7 @@
 package com.gasmtask.economy.domain;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -49,6 +50,13 @@ public class CoinTransaction {
     @Column(name = "goal_result_id", updatable = false)
     private UUID goalResultId;
 
+    /** Dia do salário: um por dia cumprido. */
+    @Column(name = "event_date", updatable = false)
+    private LocalDate eventDate;
+
+    @Column(name = "outing_id", updatable = false)
+    private UUID outingId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -91,6 +99,33 @@ public class CoinTransaction {
         transaction.userId = userId;
         transaction.chestId = chestId;
         transaction.reason = CoinTransactionReason.CHEST_REWARD;
+        transaction.amount = amount;
+        transaction.createdAt = now;
+        return transaction;
+    }
+
+    /** Salário da carreira por um dia cumprido. */
+    public static CoinTransaction salary(UUID userId, LocalDate date, int amount, Instant now) {
+        CoinTransaction transaction = credit(userId, CoinTransactionReason.SALARY, amount, now);
+        transaction.eventDate = date;
+        return transaction;
+    }
+
+    /** O presente em moedas de uma saída da noite. */
+    public static CoinTransaction outing(UUID userId, UUID outingId, int amount, Instant now) {
+        CoinTransaction transaction = credit(userId, CoinTransactionReason.OUTING, amount, now);
+        transaction.outingId = outingId;
+        return transaction;
+    }
+
+    private static CoinTransaction credit(UUID userId, CoinTransactionReason reason, int amount, Instant now) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Recompensa precisa ser positiva");
+        }
+        CoinTransaction transaction = new CoinTransaction();
+        transaction.id = UUID.randomUUID();
+        transaction.userId = userId;
+        transaction.reason = reason;
         transaction.amount = amount;
         transaction.createdAt = now;
         return transaction;

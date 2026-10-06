@@ -9,6 +9,11 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.gasmtask.achievement.service.AchievementService;
+import com.gasmtask.character.domain.Attribute;
+import com.gasmtask.character.domain.Career;
+import com.gasmtask.character.service.AttributeService;
+import com.gasmtask.economy.service.WalletService;
+import com.gasmtask.outing.service.OutingService;
 import com.gasmtask.planning.domain.DayProgress;
 import com.gasmtask.planning.domain.TaskOccurrence;
 import com.gasmtask.planning.repository.TaskOccurrenceRepository;
@@ -31,7 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Virada do dia (RN16, RN22): as pendentes de cada dia passado viram perdidas (as obrigatórias custam XP),
  * o dia fecha como cumprido, falha ou descanso e o streak é atualizado. Meta da semana posta num dia e não
- * feita só sai do dia (é cobrada no fim da semana); ao fechar o domingo, as metas da semana são cobradas. Roda no job periódico e, como garantia, antes das telas que
+ * feita só sai do dia (é cobrada no fim da semana); ao fechar o domingo, as metas da semana são cobradas.
+ * Dia cumprido paga o salário da carreira e marca a saída da noite. Roda no job periódico e, como garantia, antes das telas que
  * mostram o streak. Os dias fecham em ordem e uma vez só; o lock na linha do streak serializa as execuções
  * do mesmo usuário.
  */
@@ -47,11 +53,15 @@ public class DayClosingService {
     private final AchievementService achievements;
     private final ProgressionService progression;
     private final WeeklyGoalService weeklyGoals;
+    private final AttributeService attributes;
+    private final WalletService wallet;
+    private final OutingService outings;
 
     public DayClosingService(StreakRepository streaks, DailyResultRepository dailyResults,
                              TaskOccurrenceRepository occurrences, WeeklyPlanRepository plans, UserService users,
                              UserCalendar calendar, AchievementService achievements,
-                             ProgressionService progression, WeeklyGoalService weeklyGoals) {
+                             ProgressionService progression, WeeklyGoalService weeklyGoals,
+                             AttributeService attributes, WalletService wallet, OutingService outings) {
         this.streaks = streaks;
         this.dailyResults = dailyResults;
         this.occurrences = occurrences;
@@ -61,6 +71,9 @@ public class DayClosingService {
         this.achievements = achievements;
         this.progression = progression;
         this.weeklyGoals = weeklyGoals;
+        this.attributes = attributes;
+        this.wallet = wallet;
+        this.outings = outings;
     }
 
     @Transactional
@@ -96,6 +109,11 @@ public class DayClosingService {
             DayStatus status = StreakRules.statusOf(progress.mandatoryPlanned(), progress.mandatoryDone());
             DayStatus closed = streak.close(date, status);
             dailyResults.save(DailyResult.of(userId, date, closed, progress, streak.getCurrentStreak(), now));
+            if (closed == DayStatus.FULFILLED) {
+                int intelligence = attributes.levels(userId).getOrDefault(Attribute.INTELLIGENCE, 1);
+                wallet.creditSalary(userId, date, Career.of(intelligence).salary());
+                outings.planFor(userId, date, day);
+            }
             if (date.getDayOfWeek() == DayOfWeek.SUNDAY) {
                 weeklyGoals.closeWeek(userId, UserCalendar.weekStartOf(date), info.zone());
             }

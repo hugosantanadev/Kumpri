@@ -17,6 +17,7 @@ import com.gasmtask.planning.mapper.OccurrenceMapper;
 import com.gasmtask.planning.repository.TaskOccurrenceRepository;
 import com.gasmtask.planning.service.PlanningService;
 import com.gasmtask.planning.service.WeeklyGoalService;
+import com.gasmtask.outing.service.OutingService;
 import com.gasmtask.progression.service.ProgressionService;
 import com.gasmtask.shared.time.TimeOfDay;
 import com.gasmtask.shared.time.UserCalendar;
@@ -47,11 +48,13 @@ public class TodayService {
     private final ChallengeService challenges;
     private final ChestService chests;
     private final WeeklyGoalService weeklyGoals;
+    private final OutingService outings;
 
     public TodayService(DayClosingService closing, PlanningService planning, TaskOccurrenceRepository occurrences,
                         StreakService streaks, WalletService wallet, RewardPolicy rewards, UserService users,
                         UserCalendar calendar, OccurrenceMapper mapper, ProgressionService progression,
-                        ChallengeService challenges, ChestService chests, WeeklyGoalService weeklyGoals) {
+                        ChallengeService challenges, ChestService chests, WeeklyGoalService weeklyGoals,
+                        OutingService outings) {
         this.closing = closing;
         this.planning = planning;
         this.occurrences = occurrences;
@@ -65,6 +68,7 @@ public class TodayService {
         this.challenges = challenges;
         this.chests = chests;
         this.weeklyGoals = weeklyGoals;
+        this.outings = outings;
     }
 
     @Transactional
@@ -92,7 +96,8 @@ public class TodayService {
                 progression.status(userId),
                 challenges.today(userId),
                 chests.pending(userId).orElse(null),
-                weeklyGoals.overview(userId, today));
+                weeklyGoals.overview(userId, today),
+                outings.pending(userId).orElse(null));
     }
 
     /**

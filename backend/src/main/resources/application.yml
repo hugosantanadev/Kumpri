@@ -82,6 +82,9 @@ app:
   goals:                            # metas da semana ("Java 3x"), cobradas no fim da semana
     bonus-xp: 10                    # bateu a meta; ficar abaixo custa missed-mandatory-penalty por vez que faltou
     bonus-coins: 5
+  books:                            # dicas de livro: busca na loja por título e autor
+    store-search-url: https://www.amazon.com.br/s
+    affiliate-tag: ${BOOKS_AFFILIATE_TAG:}   # tag do programa de afiliados; vazio = link sem tag
   challenges:                       # desafios diários
     per-day: 3
     xp-reward: 10
