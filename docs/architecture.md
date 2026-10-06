@@ -74,7 +74,7 @@ Onde o enunciado original deixava brecha, principalmente em regras que afetam a 
 - RNF06 — Correção temporal: "dia" e "semana" são sempre calculados no fuso do usuário, instantes são gravados em UTC e o relógio é injetável para testes determinísticos.
 - RNF07 — Desempenho: a tela Hoje carrega com uma única requisição, e as consultas por (usuário, data) são indexadas.
 - RNF08 — Manutenibilidade: módulos coesos, migrations versionadas, regras cobertas por testes unitários e endpoints principais cobertos por testes de integração contra PostgreSQL real.
-- RNF09 — Portabilidade: `docker compose up` sobe banco, backend e frontend, com configuração por variáveis de ambiente.
+- RNF09 — Portabilidade: `docker compose up` sobe banco, backend e o site, com configuração por variáveis de ambiente.
 - RNF10 — Observabilidade: logs estruturados e health check do Actuator, que o Compose usa.
 - RNF11 — Privacidade (LGPD): coleta mínima de dados. O ranking mostra só o nome de exibição e é opcional. Provas são visíveis apenas para o dono.
 - RNF12 — Evolutividade: domínio sem dependência de assets gráficos, API versionada em `/api/v1` e documentação OpenAPI gerada a partir do código.
@@ -277,7 +277,7 @@ Eventos são usados só onde desacoplam de verdade. O cadastro publica um UserRe
 
 A fronteira com o jogo é `GET /me/game-state`, que entrega tudo o que a camada visual vai precisar consumir. O domínio não conhece sprites: itens e conquistas têm só uma `assetKey` opcional.
 
-No frontend, as páginas são organizadas por funcionalidade, e os hooks de dados ficam separados dos componentes de apresentação. TaskCard, StoreItemCard e RoomPage recebem dados prontos e não buscam nada. Por isso, adicionar personagem, sprite ou renderização 2D depois será composição, não reescrita. O resultado de cada conclusão passa por um canal de feedback de recompensa: hoje ele vira um toast, amanhã uma animação.
+No app do celular (e antes, no PWA), as telas são organizadas por funcionalidade, e os hooks de dados ficam separados dos componentes de apresentação. TaskCard, StoreItemCard e RoomPage recebem dados prontos e não buscam nada. Por isso, adicionar personagem, sprite ou renderização 2D depois será composição, não reescrita. O resultado de cada conclusão passa por um canal de feedback de recompensa: hoje ele vira um toast, amanhã uma animação.
 
 A navegação inferior tem cinco abas:
 - **Hoje**, com a aba Semana, onde se planeja;
@@ -324,37 +324,28 @@ gasmtask/
 │   │   ├── stats/             # estatísticas, resumo semanal e evolução por missão (somente leitura)
 │   │   ├── notification/      # ReminderPlanner, ReminderService (o NotificationGateway entra com o Web Push)
 │   │   └── gamestate/         # GameStateService: junta o que os outros módulos já calculam
+│   │   ├── outing/            # saída da noite
+│   │   ├── books/             # catálogo de dicas, links de afiliado e leitura
+│   │   ├── journey/           # trilhas prontas
+│   │   ├── spice/             # categoria em alta e café no quarto
 │   ├── src/main/resources/
 │   │   ├── application.yml
 │   │   └── db/migration/      # V1__auth.sql, V2__tasks_planning.sql, … + seeds
 │   ├── src/test/java/com/gasmtask/   # unitários por regra, integração por módulo
 │   ├── Dockerfile
 │   └── pom.xml
-├── frontend/
-│   ├── src/
-│   │   ├── app/               # App, rotas, providers, layout com barra inferior
-│   │   ├── api/               # cliente HTTP, tipos das DTOs, chamadas por recurso
-│   │   ├── auth/              # sessão: token em memória + refresh silencioso
-│   │   ├── features/
-│   │   │   ├── today/         # TodayPage, TodayHero (cena do dia), OccurrenceRow, ChallengesPanel
-│   │   │   ├── chest/         # ChestCard, ChestProgress, abrir o baú
-│   │   │   ├── planning/      # WeekPage
-│   │   │   ├── missions/      # MissionsPage, MissionFormPage, ExtraFormPage
-│   │   │   ├── stats/         # StatsPage, PlannedDoneChart, evolução por missão e treino
-│   │   │   ├── store/         # StorePage, ItemSticker (vitrine em pixel art)
-│   │   │   ├── ranking/       # RankingPage, RankPage
-│   │   │   ├── profile/       # ProfilePage, CharacterPage, RoomPage, RoomScene
-│   │   │   └── landing/       # página pública (/bem-vindo)
-│   │   ├── game/
-│   │   │   ├── pixel/         # motor de sprites (texto → SVG) e a arte: personagem, roupas, móveis, cenário, marca
-│   │   │   └── …              # canal de recompensas, momentos de comemoração, memória do elo
-│   │   ├── components/        # Button, BottomNav, Sheet, RankBadge, RewardToast, Celebration
-│   │   ├── styles/            # tokens.css (variáveis), global.css
-│   │   └── sw.ts              # service worker
-│   ├── public/icons/          # gerados por scripts/generate-icons.ts a partir do mascote
-│   ├── vite.config.ts
-│   ├── nginx.conf
-│   └── Dockerfile
+├── mobile/                    # app do celular (React Native com Expo)
+│   ├── src/app/               # telas (Expo Router): (auth)/ entrar e cadastro; (app)/(tabs)/ Hoje, Evolução,
+│   │                          # Loja, Ranking e Perfil; e as telas empilhadas (missões, semana, livros, trilhas…)
+│   ├── src/features/          # dados e componentes por funcionalidade (today, missions, books, outing…)
+│   ├── src/components/        # Text, Button, PixelBox, Sheet, Field, Choice (chips, stepper, horário)
+│   ├── src/game/              # PixelSprite (sprites em react-native-svg), Avatar, RoomScene
+│   ├── src/api/ src/auth/     # cliente HTTP com refresh no cofre do aparelho; sessão
+│   ├── app.json · eas.json    # configuração do app e dos builds na nuvem (EAS)
+│   └── scripts/generate-icons.ts   # ícones e splash a partir do mascote
+├── shared/                    # TypeScript puro usado pelo app e pelo site
+│   └── src/                   # api/types.ts, lib/ (regras e textos), game/ (pixel art, quarto, comemorações)
+├── site/                      # site de divulgação (React + Vite): início, privacidade, termos, excluir conta
 ├── docs/                      # architecture.md, domain-model.md (ER), api-examples.http
 ├── docker-compose.yml
 ├── .env.example
@@ -413,7 +404,19 @@ Todas as rotas ficam sob `/api/v1`, trocam JSON e exigem `Authorization: Bearer 
 | GET | `/stats/missions` | Cada missão: concluídas, perdidas, taxa e sequência |
 | GET | `/stats/missions/{taskId}?weeks=12` | Evolução de uma missão semana a semana, melhor mês e média semanal |
 | GET | `/weeks/{weekStart}/summary` | Resumo semanal |
-| GET | `/reminders/upcoming?hours=24` | Próximos lembretes calculados |
+| GET | `/reminders/upcoming?hours=24` | Próximos lembretes calculados (até 168 horas: o app agenda a semana no celular) |
+| POST | `/tasks/{id}/today` | "Fazer hoje": põe a meta da semana no dia de hoje |
+| GET | `/equipment` | Trilhas de melhoria do quarto, degrau atual e próximo |
+| POST | `/outings/{id}/collect` | Pega o presente da saída da noite |
+| POST | `/coffee/drink` | Toma o café pronto do quarto |
+| GET · POST | `/books` | Leitura (em andamento, estante e dicas); começar um livro |
+| PATCH | `/books/{id}/progress` | Marcar a página |
+| POST · DELETE | `/books/{id}/finish` · `/books/{id}` | Terminar (vai para a estante); tirar da leitura |
+| GET | `/books/tips` | Dicas de livro recebidas, com o link da loja |
+| GET · POST | `/journeys` · `/journeys/{code}/start` | Trilhas prontas; começar uma trilha |
+| GET | `/me/referrals` | Código de convite, convidados e pets ganhos |
+
+O app do celular manda o cabeçalho `X-Client: mobile` no login, no cadastro e na renovação: aí o refresh token vem no corpo da resposta (e vai no corpo de `/auth/refresh` e `/auth/logout`), em vez do cookie, e fica no cofre do aparelho.
 
 Dois contratos merecem exemplo. O primeiro é a conclusão da última obrigatória do dia (o livro das 21:00), que responde `POST /occurrences/{id}/complete → 200`:
 
@@ -487,7 +490,7 @@ Esse fluxo funcionando de ponta a ponta é o critério de pronto do MVP.
 | Fechamento do dia | Job agendado + fechamento sob demanda quando o usuário interage, ambos idempotentes | Streak certo às 00:05, mesmo que o job ainda não tenha rodado. |
 | Banco | PostgreSQL + Flyway em SQL, `ddl-auto=validate`, UUID como id, catálogo da loja e conquistas como seed em migration | Schema versionado e revisável; o Hibernate só confere. UUID não expõe volume nem facilita enumerar recursos. |
 | Código | DTOs como records e mapeamento manual; Lombok só com `@Getter` e construtor protegido nas entidades; código em inglês, UI e docs em português | `@Data` em entidade JPA quebra equals/hashCode e convida a setters. Mudança de estado passa por métodos de negócio, como `occurrence.complete(...)`. |
-| Erros e docs | Problem Details (RFC 9457) com `code` de negócio; springdoc-openapi + arquivo `.http` com exemplos | Formato padrão. O frontend traduz o `code` em mensagem amigável, e documentação gerada do código não fica desatualizada. |
+| Erros e docs | Problem Details (RFC 9457) com `code` de negócio; springdoc-openapi + arquivo `.http` com exemplos | Formato padrão. O app traduz o `code` em mensagem amigável, e documentação gerada do código não fica desatualizada. |
 | Testes | JUnit Jupiter, AssertJ e Mockito nas regras; Spring Boot Test + MockMvc + PostgreSQL embutido (zonky `embedded-postgres`) nos endpoints | O H2 esconde diferenças do Postgres (tipos, constraints, funções de data). Testar contra o banco real evita falso verde. O PostgreSQL embutido roda os binários oficiais como processo local, então os testes não dependem de Docker. |
 | Provas | Interface `FileStorage` com implementação em disco (volume Docker); validação pelo conteúdo; acesso só do dono | Permite trocar por S3/MinIO sem tocar no domínio. Se as provas virarem sociais um dia, é preciso remover o EXIF antes, porque foto de celular carrega GPS. |
 | Assets futuros | `assetKey` lógico e opcional (ex.: `furniture.bookshelf.v1`) em itens e conquistas, no lugar de assetUrl/spriteId | A camada visual resolve chave → sprite. URL e engine gráfica são detalhes que mudam. |
@@ -499,7 +502,7 @@ Esse fluxo funcionando de ponta a ponta é o critério de pronto do MVP.
 | Notificações | No MVP: preferências, cálculo dos lembretes (`ReminderPlanner`, exposto em `/reminders/upcoming`) e lembrete local enquanto o app está aberto (aviso na tela ou notificação do sistema em segundo plano). Web Push (VAPID) fica para a fase seguinte, junto com a interface de envio (`NotificationGateway`) e o job que a usa: sem o push, ela não teria quem a chamasse | Push exige chaves VAPID, criptografia do payload e inscrições salvas, e no iPhone só funciona com o app instalado (iOS 16.4+). É a complexidade que o enunciado autoriza adiar. |
 | XP e elo | Extrato de XP (como o de moedas) + linha de progresso travada a cada mudança; o elo é derivado do XP, as roupas do maior XP | Auditável e idempotente: restrições únicas impedem render ou cobrar XP duas vezes pela mesma tarefa, dia ou desafio. Derivar o elo permite trocar a escada sem migrar dados. |
 | Desafios | Sorteio determinístico (semente por pessoa e dia) entre os elegíveis, gravado no primeiro acesso; progresso sempre recalculado | Gravar evita que o sorteio mude quando o plano muda durante o dia; recalcular o progresso evita guardar um contador que poderia divergir das tarefas. |
-| Publicação | Dockerfile na raiz com uma imagem única: o Spring Boot serve o PWA (cache longo em `/assets`, revalidação no resto, `index.html` para as rotas do app) | Qualquer serviço de contêiner (Railway, Render, Fly.io) roda um processo só, no mesmo endereço, sem Nginx; o Compose continua com Nginx para rodar local. |
+| Publicação | Dockerfile na raiz com uma imagem única: o Spring Boot serve a API e o site de divulgação (cache longo em `/assets`, revalidação no resto, `index.html` para as páginas); o app do celular é montado na nuvem pelo EAS | Qualquer serviço de contêiner (Railway, Render, Fly.io) roda um processo só, no mesmo endereço, sem Nginx; o Compose continua com Nginx para rodar local. |
 | Infra | Sem Redis, Kafka ou filas; jobs com `@Scheduled` | Um processo e um banco dão conta. Como os jobs são idempotentes, escalar horizontalmente depois só exige um lock distribuído (ex.: ShedLock). |
 
 ## Plano de implementação
@@ -513,3 +516,5 @@ O MVP é construído em cinco fases. Cada uma termina executável e testada:
 5. **Entrega** (concluída). Testes restantes, usuário de demonstração no perfil `dev`, imagem única para publicar e revisão final da documentação.
 
 Depois do MVP veio o **modo jogo** (RF26 a RF29, RN31 a RN34): elo ranqueado, atributos, desafios diários e protetor de sequência. Em seguida, **evolução e identidade** (RF30 a RF35, RN35 a RN39): evolução por missão, títulos, baú semanal, base de SaaS e a camada visual em pixel art.
+
+Por fim, o **app do celular**: o cliente passou de PWA para React Native (Expo), para ir às lojas, com o código comum em `shared/`; o PWA virou o site de divulgação (com privacidade, termos e exclusão de conta). Junto vieram o quarto como tela inicial com melhorias, metas da semana, corpo e carreira, saída da noite, trilhas prontas, leitura com dicas de livro e os temperos (categoria em alta, café, pet por indicação e itens de época), descritos em [game-design.md](game-design.md).

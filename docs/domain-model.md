@@ -439,3 +439,55 @@ Restrições: `UNIQUE (user_id, week_start)`; `CHECK (EXTRACT(ISODOW FROM week_s
 
 - `xp_events` ganha `chest_id` (FK → weekly_chests, on delete set null) e o motivo CHEST_OPENED, com índice único parcial em `chest_id`.
 - `coin_transactions` ganha `chest_id` e o motivo CHEST_REWARD, também com índice único parcial: cada baú paga uma vez.
+
+## Melhorias do quarto (migration V11)
+
+- `store_items` ganha `track` (VARCHAR(12): COMPUTER, DESK, BED, BOOKSHELF, GYM, PEACE ou ORGANIZER) e `tier` (INTEGER, 1 a 3), obrigatórios juntos na categoria EQUIPMENT e únicos por `(track, tier)`.
+- `coin_transactions.reason` aceita EQUIPMENT_BONUS: as moedas a mais que a melhoria rende nas tarefas da categoria dela, uma vez por ocorrência.
+
+## Metas da semana (migration V12)
+
+- `tasks` ganha `weekly_target` (INTEGER, 1 a 7, opcional). Com ele a missão não tem dias fixos e é sempre obrigatória (`CHECK (weekly_target IS NULL OR kind = 'MANDATORY')`).
+- `task_options`: as opções de uma missão ("Academia", "Cardio").
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| id | UUID | PK |
+| task_id | UUID | obrigatória, FK → tasks (on delete cascade) |
+| name | VARCHAR(40) | obrigatória; `UNIQUE (task_id, name)` |
+| position | INTEGER | obrigatória; ordem de exibição |
+
+- `task_occurrences` ganha `goal` (BOOLEAN, padrão falso: veio de uma meta da semana, não conta para o dia cumprido e, se não for feita, sai do dia), `option_id` (FK → task_options, on delete set null) e `option_name` (VARCHAR(40), o nome guardado na conclusão).
+- `weekly_goal_results`: como cada meta terminou em cada semana fechada (`UNIQUE (task_id, week_start)`, o que garante uma cobrança só): `title`, `target`, `done`, `xp` (positivo se bateu, negativo se ficou abaixo) e `coins`.
+- `xp_events` e `coin_transactions` ganham `goal_result_id` (único quando presente) e o motivo WEEKLY_GOAL.
+
+## Carreira, saída da noite e dicas de livro (migration V13)
+
+- `night_outings`: a saída da noite de um dia cumprido (`UNIQUE (user_id, outing_date)`), com `destination` (LIBRARY, GYM, BOOKSTORE, PARK, ROOFTOP, OFFICE, MARKET ou SQUARE), `story` (qual das histórias), `coins`, `item_code` e `book_code` opcionais e `collected_at` (nulo até a pessoa pegar o presente).
+- `book_tips`: as dicas de livro recebidas (`UNIQUE (user_id, book_code)`), com `reason` WISDOM, OUTING ou WELCOME. O catálogo de livros fica no código (`BookCatalog`).
+- `coin_transactions` ganha `event_date` (só no salário, `CHECK ((reason = 'SALARY') = (event_date IS NOT NULL))`, único por pessoa, dia e motivo) e `outing_id` (único), com os motivos SALARY e OUTING. A carreira não tem tabela: sai do nível de Inteligência.
+
+## Leitura (migration V14)
+
+### reading_books
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| id | UUID | PK |
+| user_id | UUID | obrigatória, FK → users (on delete cascade) |
+| title | VARCHAR(200) | obrigatória |
+| author | VARCHAR(200) | opcional |
+| work_key | VARCHAR(40) | opcional; obra na Open Library (`/works/OL…W`) |
+| cover_id | BIGINT | opcional; capa na Open Library |
+| total_pages | INTEGER | opcional, 1 a 20000 |
+| current_page | INTEGER | obrigatória; de 0 ao total |
+| status | VARCHAR(10) | READING ou FINISHED (`finished_at` preenchido só no FINISHED) |
+| started_at · finished_at | TIMESTAMPTZ | |
+| version | BIGINT | trava otimista |
+
+## Temperos (migration V15)
+
+- `coffee_breaks` (uma linha por pessoa): `ready_until` (café pronto no quarto) e `active_until` (café tomado, vale para a próxima conclusão).
+- `users` ganha `referral_code` (VARCHAR(8), único), `referred_by` (FK → users, on delete set null) e `referral_rewarded` (o primeiro dia cumprido já rendeu o pet de quem convidou).
+- `store_items` ganha `season` (BACK_TO_SCHOOL, CARNIVAL, HALLOWEEN ou CHRISTMAS): só à venda dentro da janela da época. Os pets (`pet_cat`, `pet_dog`) ficam fora da loja.
+- `coin_transactions.reason` aceita TRENDING_BONUS (categoria em alta do dia) e COFFEE_BONUS, uma vez por ocorrência. A categoria em alta não tem tabela: sai da data.

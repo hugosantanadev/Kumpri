@@ -2,6 +2,12 @@
 
 O GasmTask é um app de produtividade com cara de jogo. Este documento descreve o jogo que fica em volta das tarefas: o que a pessoa vê, o que ela ganha e por que volta no dia seguinte. As regras de negócio e a arquitetura estão em [architecture.md](architecture.md).
 
+## Situação
+
+Feito: quarto como tela inicial com melhorias e decoração, modo noturno (1); metas da semana com "Fazer hoje", opções e cobrança no domingo (1b); corpo pela Força e carreira com salário (2); saída da noite (3); trilhas prontas (4); leitura com estante no quarto e dicas de livro com tag de afiliado opcional (5); categoria em alta, café no quarto, pet por indicação e itens de época (6).
+
+Para depois: o escritório como segundo cenário (depois do Júnior), o tutorial opcional e a monetização (plano Pro com teste grátis).
+
 ## Referências
 
 - **Vlogger Go Viral** (Tapps Games): o estúdio é a tela principal e o retrato do progresso; o equipamento tem função (melhora o vídeo) e a decoração é estilo; o assunto em alta rende mais; um café voador dá um impulso curto.
