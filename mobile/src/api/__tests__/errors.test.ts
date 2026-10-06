@@ -1,3 +1,5 @@
+import { describe, expect, it } from '@jest/globals'
+
 import { ApiError, asApiError, messageFor } from '../errors'
 
 describe('mensagens de erro da API', () => {
