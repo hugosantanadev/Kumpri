@@ -19,7 +19,8 @@ class TaskTest {
     private static final LocalTime EIGHT = LocalTime.of(8, 0);
 
     private static TaskDefinition definition(String name, List<ScheduleSlot> slots) {
-        return new TaskDefinition(name, null, TaskCategory.STUDY, TaskKind.MANDATORY, 5, 60, false, slots);
+        return new TaskDefinition(name, null, TaskCategory.STUDY, TaskKind.MANDATORY, 5, 60, false, slots, null,
+                List.of());
     }
 
     @Test

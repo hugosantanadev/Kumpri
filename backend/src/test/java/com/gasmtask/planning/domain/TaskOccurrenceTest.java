@@ -30,7 +30,7 @@ class TaskOccurrenceTest {
 
     private TaskOccurrence occurrence(TaskKind kind, Instant createdAt) {
         Task task = Task.create(userId, new TaskDefinition("Estudar Java", null, TaskCategory.STUDY, kind, 5, 60,
-                false, List.of(new ScheduleSlot(MONDAY.getDayOfWeek(), LocalTime.of(8, 0)))), createdAt);
+                false, List.of(new ScheduleSlot(MONDAY.getDayOfWeek(), LocalTime.of(8, 0))), null, List.of()), createdAt);
         return TaskOccurrence.fromTask(task, plan, MONDAY, LocalTime.of(8, 0), 3, createdAt);
     }
 

@@ -109,7 +109,18 @@ public class MissionStatsService {
                 bestMonth == null ? 0 : bestMonth.getValue(),
                 Math.round(doneInRange * 10.0 / periods.size()) / 10.0,
                 list.stream().filter(TaskOccurrence::isCompleted).map(TaskOccurrence::getOccurrenceDate)
-                        .findFirst().orElse(null));
+                        .findFirst().orElse(null),
+                byOption(list));
+    }
+
+    private static List<MissionEvolutionResponse.OptionCount> byOption(List<TaskOccurrence> list) {
+        return list.stream()
+                .filter(occurrence -> occurrence.isCompleted() && occurrence.getOptionName() != null)
+                .collect(Collectors.groupingBy(TaskOccurrence::getOptionName, Collectors.counting()))
+                .entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+                .map(entry -> new MissionEvolutionResponse.OptionCount(entry.getKey(), entry.getValue().intValue()))
+                .toList();
     }
 
     private static MissionSummaryResponse summaryOf(TaskResponse task, List<TaskOccurrence> list) {

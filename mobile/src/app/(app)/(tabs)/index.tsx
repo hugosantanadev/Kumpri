@@ -21,6 +21,7 @@ import { useWeekSummary } from '../../../features/stats/statsApi'
 import { useCharacter } from '../../../features/store/storeApi'
 import { ChallengesPanel } from '../../../features/today/ChallengesPanel'
 import { CompleteSheet } from '../../../features/today/CompleteSheet'
+import { WeeklyGoals } from '../../../features/today/WeeklyGoals'
 import { RoomHero } from '../../../features/today/RoomHero'
 import { Scoreboard } from '../../../features/today/Scoreboard'
 import { Agenda, NextCard, ProgressPanel, QuickActions } from '../../../features/today/TodayParts'
@@ -104,6 +105,7 @@ function DayContent({ data, period, onSelect }: { data: Today; period: Period; o
       <ProgressPanel data={data} />
       {next && <NextCard next={next} onSelect={onSelect} />}
       <Agenda data={data} period={period} nextId={next?.id ?? null} onSelect={onSelect} />
+      <WeeklyGoals data={data} onSelect={onSelect} />
       <QuickActions />
       <ChallengesPanel challenges={data.challenges} />
       {summary.data && <ChestProgress summary={summary.data} />}

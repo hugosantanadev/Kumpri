@@ -26,6 +26,12 @@ public interface TaskOccurrenceRepository extends JpaRepository<TaskOccurrence, 
 
     boolean existsByTaskIdAndOccurrenceDate(UUID taskId, LocalDate date);
 
+    /** Metas da semana postas nos dias do período (de todas as missões do usuário). */
+    List<TaskOccurrence> findByUserIdAndGoalTrueAndOccurrenceDateBetween(UUID userId, LocalDate from, LocalDate to);
+
+    long countByTaskIdAndGoalTrueAndStatusAndOccurrenceDateBetween(UUID taskId, OccurrenceStatus status,
+                                                                   LocalDate from, LocalDate to);
+
     List<TaskOccurrence> findByUserIdAndTaskIdOrderByOccurrenceDateAsc(UUID userId, UUID taskId);
 
     List<TaskOccurrence> findByUserIdAndTaskIdIsNotNullOrderByOccurrenceDateAsc(UUID userId);
@@ -65,13 +71,16 @@ public interface TaskOccurrenceRepository extends JpaRepository<TaskOccurrence, 
     @Query("select coalesce(sum(o.earnedPoints), 0) from TaskOccurrence o where o.userId = :userId")
     long sumEarnedPoints(@Param("userId") UUID userId);
 
-    /** Uma linha por (dia, tipo, situação) no intervalo: base do histórico e do resumo semanal. */
+    /**
+     * Uma linha por (dia, tipo, situação) no intervalo: base do histórico e do resumo semanal. Metas da semana
+     * contam junto com as extras, como na tela Hoje: o dia é cumprido pelas obrigatórias de dia fixo.
+     */
     @Query("""
-            select o.occurrenceDate as date, o.kind as kind, o.status as status, count(o) as total,
+            select o.occurrenceDate as date, o.kind as kind, o.goal as goal, o.status as status, count(o) as total,
                 coalesce(sum(o.earnedPoints), 0) as points, coalesce(sum(o.earnedCoins), 0) as coins
             from TaskOccurrence o
             where o.userId = :userId and o.occurrenceDate between :from and :to
-            group by o.occurrenceDate, o.kind, o.status
+            group by o.occurrenceDate, o.kind, o.goal, o.status
             """)
     List<DailyCount> countByDay(@Param("userId") UUID userId, @Param("from") LocalDate from,
                                 @Param("to") LocalDate to);
@@ -80,7 +89,7 @@ public interface TaskOccurrenceRepository extends JpaRepository<TaskOccurrence, 
     @Query(value = """
             SELECT COUNT(*) FROM (
                 SELECT plan_id FROM task_occurrences
-                WHERE user_id = :userId AND kind = 'MANDATORY' AND occurrence_date < :before
+                WHERE user_id = :userId AND kind = 'MANDATORY' AND NOT goal AND occurrence_date < :before
                 GROUP BY plan_id
                 HAVING COUNT(*) = COUNT(*) FILTER (WHERE status = 'COMPLETED')
             ) AS complete_weeks

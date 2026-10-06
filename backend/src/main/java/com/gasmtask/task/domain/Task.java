@@ -19,6 +19,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -29,6 +30,8 @@ import lombok.NoArgsConstructor;
 /**
  * Missão: o que o usuário quer fazer e em quais dias. As ocorrências datadas são geradas a partir dela
  * pelo módulo de planejamento. Missões não são apagadas, só arquivadas, para o histórico continuar íntegro.
+ * Uma missão com {@code weeklyTarget} é uma meta da semana ("Java 3x"): não tem dias fixos, e a pessoa põe a
+ * meta no dia que quiser.
  */
 @Entity
 @Table(name = "tasks")
@@ -68,6 +71,13 @@ public class Task {
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TaskSchedule> schedule = new ArrayList<>();
 
+    @Column(name = "weekly_target")
+    private Integer weeklyTarget;
+
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position")
+    private List<TaskOption> options = new ArrayList<>();
+
     @Column(name = "archived_at")
     private Instant archivedAt;
 
@@ -97,6 +107,7 @@ public class Task {
                 || points != definition.points()
                 || !Objects.equals(durationMinutes, definition.durationMinutes())
                 || requiresProof != definition.requiresProof()
+                || !Objects.equals(weeklyTarget, definition.weeklyTarget())
                 || !slots().equals(sorted(definition.slots()));
         apply(definition, now);
         return new TaskChange(planChanged, titleChanged);
@@ -111,6 +122,15 @@ public class Task {
 
     public boolean isArchived() {
         return archivedAt != null;
+    }
+
+    /** Meta da semana: "N vezes por semana", sem dias fixos. */
+    public boolean isWeeklyGoal() {
+        return weeklyTarget != null;
+    }
+
+    public Optional<TaskOption> option(UUID optionId) {
+        return options.stream().filter(option -> option.getId().equals(optionId)).findFirst();
     }
 
     public Optional<ScheduleSlot> slotOn(DayOfWeek day) {
@@ -130,8 +150,24 @@ public class Task {
         points = definition.points();
         durationMinutes = definition.durationMinutes();
         requiresProof = definition.requiresProof();
+        weeklyTarget = definition.weeklyTarget();
         mergeSchedule(definition.slots());
+        mergeOptions(definition.options());
         updatedAt = now;
+    }
+
+    /** Mantém as opções que continuam (o histórico aponta para elas), tira as que saíram e cria as novas. */
+    private void mergeOptions(List<String> names) {
+        options.removeIf(option -> !names.contains(option.getName()));
+        for (int position = 0; position < names.size(); position++) {
+            String name = names.get(position);
+            int at = position;
+            options.stream()
+                    .filter(option -> option.getName().equals(name))
+                    .findFirst()
+                    .ifPresentOrElse(option -> option.moveTo(at), () -> options.add(TaskOption.of(this, name, at)));
+        }
+        options.sort(Comparator.comparingInt(TaskOption::getPosition));
     }
 
     /** Atualiza a recorrência no lugar: mantém os dias que continuam, remove os que saíram e cria os novos. */

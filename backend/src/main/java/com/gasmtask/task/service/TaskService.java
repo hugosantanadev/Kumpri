@@ -120,8 +120,21 @@ public class TaskService {
         if (slots.stream().map(ScheduleSlot::day).distinct().count() != slots.size()) {
             throw new BusinessException(ErrorCode.INVALID_SCHEDULE);
         }
+        boolean goal = request.weeklyTarget() != null;
+        // Uma escolha só: dias fixos ou meta da semana
+        if (goal == !slots.isEmpty()) {
+            throw new BusinessException(ErrorCode.INVALID_SCHEDULE, goal
+                    ? "Meta da semana não tem dias fixos: você escolhe o dia na tela Hoje."
+                    : "Escolha pelo menos um dia ou defina uma meta da semana.");
+        }
+        List<String> options = request.options().stream().map(String::strip).toList();
+        if (options.stream().map(name -> name.toLowerCase(PT_BR)).distinct().count() != options.size()) {
+            throw new BusinessException(ErrorCode.REQUEST_FAILED, "Há opções com o mesmo nome.");
+        }
+        // A meta da semana é sempre obrigatória: o que passa da meta vira extra na hora de pôr no dia
+        TaskKind kind = goal ? TaskKind.MANDATORY : request.kind();
         int points;
-        if (request.kind() == TaskKind.MANDATORY) {
+        if (kind == TaskKind.MANDATORY) {
             points = rewards.mandatoryPoints();
         } else {
             points = request.points() == null ? rewards.extraMinPoints() : request.points();
@@ -132,8 +145,8 @@ public class TaskService {
         String description = request.description() == null || request.description().isBlank()
                 ? null
                 : request.description().strip();
-        return new TaskDefinition(request.name().strip(), description, request.category(), request.kind(), points,
-                request.durationMinutes(), request.requiresProof(), slots);
+        return new TaskDefinition(request.name().strip(), description, request.category(), kind, points,
+                request.durationMinutes(), request.requiresProof(), slots, request.weeklyTarget(), options);
     }
 
     /** RN12: com a missão nova ou editada, nenhum dia da semana passa do teto do tipo dela. */

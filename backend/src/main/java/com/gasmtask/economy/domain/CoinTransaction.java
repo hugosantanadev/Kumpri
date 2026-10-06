@@ -46,6 +46,9 @@ public class CoinTransaction {
     @Column(name = "chest_id", updatable = false)
     private UUID chestId;
 
+    @Column(name = "goal_result_id", updatable = false)
+    private UUID goalResultId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -88,6 +91,21 @@ public class CoinTransaction {
         transaction.userId = userId;
         transaction.chestId = chestId;
         transaction.reason = CoinTransactionReason.CHEST_REWARD;
+        transaction.amount = amount;
+        transaction.createdAt = now;
+        return transaction;
+    }
+
+    /** Bônus de uma meta da semana batida. */
+    public static CoinTransaction weeklyGoal(UUID userId, UUID goalResultId, int amount, Instant now) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Recompensa precisa ser positiva");
+        }
+        CoinTransaction transaction = new CoinTransaction();
+        transaction.id = UUID.randomUUID();
+        transaction.userId = userId;
+        transaction.goalResultId = goalResultId;
+        transaction.reason = CoinTransactionReason.WEEKLY_GOAL;
         transaction.amount = amount;
         transaction.createdAt = now;
         return transaction;

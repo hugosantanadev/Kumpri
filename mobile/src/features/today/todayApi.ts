@@ -35,6 +35,18 @@ export function useRefreshPlan() {
   }
 }
 
+/** "Fazer hoje": põe a meta da semana no plano de hoje. */
+export function useDoToday() {
+  const refresh = useRefreshPlan()
+  return useMutation({
+    mutationFn: (taskId: string) => apiRequest<Occurrence>(`/tasks/${taskId}/today`, { method: 'POST' }),
+    onSuccess: () => {
+      void Haptics.selectionAsync()
+      refresh()
+    },
+  })
+}
+
 export function useCompleteOccurrence() {
   const refresh = useRefreshPlan()
   const user = useCurrentUser()

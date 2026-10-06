@@ -13,6 +13,7 @@ import com.gasmtask.planning.domain.DayProgress;
 import com.gasmtask.planning.domain.TaskOccurrence;
 import com.gasmtask.planning.repository.TaskOccurrenceRepository;
 import com.gasmtask.planning.repository.WeeklyPlanRepository;
+import com.gasmtask.planning.service.WeeklyGoalService;
 import com.gasmtask.progression.service.ProgressionService;
 import com.gasmtask.shared.time.UserCalendar;
 import com.gasmtask.streak.domain.DailyResult;
@@ -29,7 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Virada do dia (RN16, RN22): as pendentes de cada dia passado viram perdidas (as obrigatórias custam XP),
- * o dia fecha como cumprido, falha ou descanso e o streak é atualizado. Roda no job periódico e, como garantia, antes das telas que
+ * o dia fecha como cumprido, falha ou descanso e o streak é atualizado. Meta da semana posta num dia e não
+ * feita só sai do dia (é cobrada no fim da semana); ao fechar o domingo, as metas da semana são cobradas. Roda no job periódico e, como garantia, antes das telas que
  * mostram o streak. Os dias fecham em ordem e uma vez só; o lock na linha do streak serializa as execuções
  * do mesmo usuário.
  */
@@ -44,11 +46,12 @@ public class DayClosingService {
     private final UserCalendar calendar;
     private final AchievementService achievements;
     private final ProgressionService progression;
+    private final WeeklyGoalService weeklyGoals;
 
     public DayClosingService(StreakRepository streaks, DailyResultRepository dailyResults,
                              TaskOccurrenceRepository occurrences, WeeklyPlanRepository plans, UserService users,
                              UserCalendar calendar, AchievementService achievements,
-                             ProgressionService progression) {
+                             ProgressionService progression, WeeklyGoalService weeklyGoals) {
         this.streaks = streaks;
         this.dailyResults = dailyResults;
         this.occurrences = occurrences;
@@ -57,6 +60,7 @@ public class DayClosingService {
         this.calendar = calendar;
         this.achievements = achievements;
         this.progression = progression;
+        this.weeklyGoals = weeklyGoals;
     }
 
     @Transactional
@@ -75,10 +79,16 @@ public class DayClosingService {
                 .collect(Collectors.groupingBy(TaskOccurrence::getOccurrenceDate));
         Instant now = calendar.now();
         for (LocalDate date = first; !date.isAfter(yesterday); date = date.plusDays(1)) {
-            List<TaskOccurrence> day = byDate.getOrDefault(date, List.of());
+            List<TaskOccurrence> all = byDate.getOrDefault(date, List.of());
+            // Meta da semana não feita no dia escolhido só sai do dia: ainda dá para fazer em outro
+            List<TaskOccurrence> released = all.stream()
+                    .filter(occurrence -> occurrence.isPending() && occurrence.isGoal())
+                    .toList();
+            occurrences.deleteAll(released);
+            List<TaskOccurrence> day = all.stream().filter(occurrence -> !released.contains(occurrence)).toList();
             // Obrigatória que passou do dia sem ser concluída custa XP (elo ranqueado); extra perdida, não
             List<TaskOccurrence> missedMandatory = day.stream()
-                    .filter(occurrence -> occurrence.isPending() && occurrence.isMandatory())
+                    .filter(occurrence -> occurrence.isPending() && occurrence.countsForDay())
                     .toList();
             day.forEach(TaskOccurrence::markMissed);
             missedMandatory.forEach(occurrence -> progression.penalizeMissed(userId, occurrence.getId()));
@@ -86,6 +96,9 @@ public class DayClosingService {
             DayStatus status = StreakRules.statusOf(progress.mandatoryPlanned(), progress.mandatoryDone());
             DayStatus closed = streak.close(date, status);
             dailyResults.save(DailyResult.of(userId, date, closed, progress, streak.getCurrentStreak(), now));
+            if (date.getDayOfWeek() == DayOfWeek.SUNDAY) {
+                weeklyGoals.closeWeek(userId, UserCalendar.weekStartOf(date), info.zone());
+            }
         }
 
         // Semanas que terminaram (até o último domingo fechado) ficam marcadas como encerradas

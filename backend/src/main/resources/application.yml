@@ -79,6 +79,9 @@ app:
   progression:                      # elo ranqueado: além dos pontos de cada tarefa concluída
     day-fulfilled-bonus: 10         # XP extra no dia em que todas as obrigatórias são concluídas
     missed-mandatory-penalty: 5     # XP perdido por obrigatória que passou do dia sem ser concluída
+  goals:                            # metas da semana ("Java 3x"), cobradas no fim da semana
+    bonus-xp: 10                    # bateu a meta; ficar abaixo custa missed-mandatory-penalty por vez que faltou
+    bonus-coins: 5
   challenges:                       # desafios diários
     per-day: 3
     xp-reward: 10

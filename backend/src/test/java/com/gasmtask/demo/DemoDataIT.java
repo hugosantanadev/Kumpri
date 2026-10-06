@@ -47,7 +47,13 @@ class DemoDataIT extends IntegrationTest {
         assertThat(JsonPath.<String>read(rank, "$.status.tier")).isNotEqualTo("IRON");
         assertThat(JsonPath.<List<Boolean>>read(rank, "$.rewards[?(@.tier == 'BRONZE')].item.owned")).containsExactly(true);
 
-        assertThat(JsonPath.<List<Object>>read(api.getJson(token, "/api/v1/room"), "$.items")).hasSize(5);
+        // Decoração no quarto; as melhorias (mesa, computador e cama) aparecem sozinhas
+        assertThat(JsonPath.<List<String>>read(api.getJson(token, "/api/v1/room"), "$.items[*].item.code"))
+                .containsExactlyInAnyOrder("lamp_desk", "plant_small", "poster_space", "mug_coffee");
+        assertThat(JsonPath.<List<Integer>>read(api.getJson(token, "/api/v1/equipment"), "$[*].tier"))
+                .filteredOn(tier -> tier > 0).hasSize(3);
+        assertThat(JsonPath.<List<Integer>>read(api.getJson(token, "/api/v1/today"), "$.weeklyGoals[*].target"))
+                .containsExactly(3);
         assertThat(JsonPath.<Integer>read(api.getJson(token, "/api/v1/streak"), "$.freezes")).isEqualTo(1);
         assertThat(JsonPath.<List<String>>read(api.getJson(token, "/api/v1/rankings?size=100"),
                 "$.entries.content[*].displayName")).contains("Demo", "Ana Souza", "Carla Mendes");

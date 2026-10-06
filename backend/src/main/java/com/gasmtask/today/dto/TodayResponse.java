@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.gasmtask.challenge.dto.DailyChallengeResponse;
 import com.gasmtask.chest.dto.ChestResponse;
 import com.gasmtask.planning.dto.OccurrenceResponse;
+import com.gasmtask.planning.dto.WeeklyGoalResponse;
 import com.gasmtask.progression.dto.RankStatusResponse;
 import com.gasmtask.shared.time.TimeOfDay;
 import com.gasmtask.streak.dto.StreakResponse;
@@ -17,6 +18,7 @@ import com.gasmtask.streak.dto.StreakResponse;
  * @param nextOccurrenceId próxima tarefa pendente (a de horário mais próximo ainda dentro da janela)
  * @param onboarding       primeiro dia, antes da primeira conclusão: hoje está totalmente editável
  * @param pendingChest     baú semanal ainda fechado; nulo se não houver
+ * @param weeklyGoals      metas da semana ("Java 1/3"), com o atalho "Fazer hoje"
  */
 public record TodayResponse(
         LocalDate date,
@@ -29,5 +31,6 @@ public record TodayResponse(
         boolean onboarding,
         RankStatusResponse rank,
         List<DailyChallengeResponse> challenges,
-        ChestResponse pendingChest) {
+        ChestResponse pendingChest,
+        List<WeeklyGoalResponse> weeklyGoals) {
 }

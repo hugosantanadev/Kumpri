@@ -26,6 +26,7 @@ const REASONS: Record<XpReason, string> = {
   BACKFILL: 'XP do seu histórico',
   CHALLENGE_COMPLETED: 'Desafio do dia',
   CHEST_OPENED: 'Baú da semana',
+  WEEKLY_GOAL: 'Meta da semana',
 }
 
 const FEMININE: ReadonlySet<RankTier> = new Set(['SILVER', 'PLATINUM', 'LEGEND'])

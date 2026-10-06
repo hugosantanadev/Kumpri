@@ -12,7 +12,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.gasmtask.planning.domain.TaskOccurrence;
+import com.gasmtask.planning.domain.WeeklyGoalResult;
 import com.gasmtask.planning.repository.TaskOccurrenceRepository;
+import com.gasmtask.planning.repository.WeeklyGoalResultRepository;
 import com.gasmtask.progression.config.ProgressionProperties;
 import com.gasmtask.progression.domain.PlayerProgress;
 import com.gasmtask.progression.domain.Rank;
@@ -47,16 +49,18 @@ public class ProgressionService {
     private final PlayerProgressRepository progress;
     private final XpEventRepository events;
     private final TaskOccurrenceRepository occurrences;
+    private final WeeklyGoalResultRepository goalResults;
     private final InventoryService inventory;
     private final ProgressionProperties properties;
     private final UserCalendar calendar;
 
     public ProgressionService(PlayerProgressRepository progress, XpEventRepository events,
-                              TaskOccurrenceRepository occurrences, InventoryService inventory,
-                              ProgressionProperties properties, UserCalendar calendar) {
+                              TaskOccurrenceRepository occurrences, WeeklyGoalResultRepository goalResults,
+                              InventoryService inventory, ProgressionProperties properties, UserCalendar calendar) {
         this.progress = progress;
         this.events = events;
         this.occurrences = occurrences;
+        this.goalResults = goalResults;
         this.inventory = inventory;
         this.properties = properties;
         this.calendar = calendar;
@@ -68,7 +72,7 @@ public class ProgressionService {
         if (events.existsByOccurrenceIdAndReason(occurrenceId, XpReason.TASK_COMPLETED)) {
             return XpChange.none(currentXp(userId));
         }
-        return apply(userId, XpReason.TASK_COMPLETED, points, occurrenceId, null, null, null);
+        return apply(userId, XpReason.TASK_COMPLETED, points, occurrenceId, null, null, null, null);
     }
 
     /** Bônus do dia cumprido. Uma vez por dia. */
@@ -77,7 +81,7 @@ public class ProgressionService {
         if (events.existsByUserIdAndEventDateAndReason(userId, date, XpReason.DAY_FULFILLED)) {
             return XpChange.none(currentXp(userId));
         }
-        return apply(userId, XpReason.DAY_FULFILLED, properties.dayFulfilledBonus(), null, date, null, null);
+        return apply(userId, XpReason.DAY_FULFILLED, properties.dayFulfilledBonus(), null, date, null, null, null);
     }
 
     /** Perda por obrigatória que passou do dia sem ser concluída. Uma vez por tarefa. */
@@ -86,7 +90,8 @@ public class ProgressionService {
         if (events.existsByOccurrenceIdAndReason(occurrenceId, XpReason.TASK_MISSED)) {
             return XpChange.none(currentXp(userId));
         }
-        return apply(userId, XpReason.TASK_MISSED, -properties.missedMandatoryPenalty(), occurrenceId, null, null, null);
+        return apply(userId, XpReason.TASK_MISSED, -properties.missedMandatoryPenalty(), occurrenceId, null, null, null,
+                null);
     }
 
     /** XP de um desafio diário cumprido. Uma vez por desafio. */
@@ -95,7 +100,7 @@ public class ProgressionService {
         if (events.existsByChallengeId(challengeId)) {
             return XpChange.none(currentXp(userId));
         }
-        return apply(userId, XpReason.CHALLENGE_COMPLETED, xp, null, null, challengeId, null);
+        return apply(userId, XpReason.CHALLENGE_COMPLETED, xp, null, null, challengeId, null, null);
     }
 
     @Transactional(readOnly = true)
@@ -122,6 +127,10 @@ public class ProgressionService {
         Map<UUID, String> titles = occurrences.findAllById(recent.stream().map(XpEvent::getOccurrenceId)
                         .filter(Objects::nonNull).toList()).stream()
                 .collect(Collectors.toMap(TaskOccurrence::getId, TaskOccurrence::getTitle));
+        Map<UUID, String> goalTitles = goalResults.findAllById(recent.stream().map(XpEvent::getGoalResultId)
+                        .filter(Objects::nonNull).toList()).stream()
+                .collect(Collectors.toMap(WeeklyGoalResult::getId,
+                        result -> "%s %d/%d".formatted(result.getTitle(), result.getDone(), result.getTarget())));
 
         return new ProgressionResponse(
                 RankStatusResponse.of(current.getXp()),
@@ -133,7 +142,9 @@ public class ProgressionService {
                 rewards,
                 recent.stream()
                         .map(event -> new ProgressionResponse.Event(event.getAmount(), event.getReason(),
-                                event.getOccurrenceId() == null ? null : titles.get(event.getOccurrenceId()),
+                                event.getOccurrenceId() != null ? titles.get(event.getOccurrenceId())
+                                        : event.getGoalResultId() != null ? goalTitles.get(event.getGoalResultId())
+                                        : null,
                                 event.getEventDate(), event.getCreatedAt()))
                         .toList());
     }
@@ -144,16 +155,26 @@ public class ProgressionService {
         if (events.existsByChestId(chestId)) {
             return XpChange.none(currentXp(userId));
         }
-        return apply(userId, XpReason.CHEST_OPENED, xp, null, null, null, chestId);
+        return apply(userId, XpReason.CHEST_OPENED, xp, null, null, null, chestId, null);
+    }
+
+    /** Bônus (ou perda) do fim da semana de uma meta da semana. Uma vez por resultado. */
+    @Transactional
+    public XpChange applyWeeklyGoal(UUID userId, UUID goalResultId, int xp) {
+        if (xp == 0 || events.existsByGoalResultId(goalResultId)) {
+            return XpChange.none(currentXp(userId));
+        }
+        return apply(userId, XpReason.WEEKLY_GOAL, xp, null, null, null, null, goalResultId);
     }
 
     private XpChange apply(UUID userId, XpReason reason, int amount, UUID occurrenceId, LocalDate date,
-                           UUID challengeId, UUID chestId) {
+                           UUID challengeId, UUID chestId, UUID goalResultId) {
         PlayerProgress current = lock(userId);
         Rank before = current.rank();
         int applied = current.apply(amount, calendar.now());
         if (applied != 0) {
-            events.save(XpEvent.of(userId, applied, reason, occurrenceId, date, challengeId, chestId, calendar.now()));
+            events.save(XpEvent.of(userId, applied, reason, occurrenceId, date, challengeId, chestId, goalResultId,
+                    calendar.now()));
         }
         return new XpChange(applied, current.getXp(), before, current.rank(), syncRewards(userId, current));
     }

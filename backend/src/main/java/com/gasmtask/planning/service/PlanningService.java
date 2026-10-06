@@ -184,10 +184,9 @@ public class PlanningService {
 
         List<DayPlanResponse> days = new ArrayList<>();
         for (LocalDate date = weekStart; !date.isAfter(weekStart.plusDays(6)); date = date.plusDays(1)) {
-            List<OccurrenceResponse> list = byDate.getOrDefault(date, List.of()).stream()
-                    .sorted(BY_TIME)
-                    .map(occurrence -> mapper.toResponse(occurrence, context.today(), context.onboardingOpen()))
-                    .toList();
+            List<OccurrenceResponse> list = mapper.toResponses(
+                    byDate.getOrDefault(date, List.of()).stream().sorted(BY_TIME).toList(),
+                    context.today(), context.onboardingOpen());
             days.add(new DayPlanResponse(date, date.getDayOfWeek(), date.equals(context.today()),
                     date.isBefore(context.today()),
                     editable && DayLockPolicy.canPlace(TaskKind.MANDATORY, date, context.today(), context.onboardingOpen()),
@@ -218,6 +217,9 @@ public class PlanningService {
         if (task.isArchived()) {
             throw new BusinessException(ErrorCode.TASK_ARCHIVED);
         }
+        if (task.isWeeklyGoal()) {
+            return placeGoal(task, plan, request.date(), request.time(), context);
+        }
         requirePlaceable(task.getKind(), request.date(), context);
         if (occurrences.existsByTaskIdAndOccurrenceDate(task.getId(), request.date())) {
             throw new BusinessException(ErrorCode.OCCURRENCE_ALREADY_ON_DATE);
@@ -228,6 +230,35 @@ public class PlanningService {
                 : task.slotOn(request.date().getDayOfWeek()).map(ScheduleSlot::time).orElse(null);
         TaskOccurrence occurrence = occurrences.save(TaskOccurrence.fromTask(task, plan, request.date(), time,
                 rewards.baseCoinsFor(task.getKind()), calendar.now()));
+        return mapper.toResponse(occurrence, context.today(), context.onboardingOpen());
+    }
+
+    /** "Fazer hoje": põe a meta da semana no dia de hoje. */
+    @Transactional
+    public OccurrenceResponse doToday(UUID userId, UUID taskId) {
+        Context context = context(userId);
+        Task task = tasks.findByIdAndUserId(taskId, userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "Missão não encontrada."));
+        if (task.isArchived()) {
+            throw new BusinessException(ErrorCode.TASK_ARCHIVED);
+        }
+        if (!task.isWeeklyGoal()) {
+            throw new BusinessException(ErrorCode.REQUEST_FAILED, "Só metas da semana entram no dia por aqui.");
+        }
+        return placeGoal(task, context.current(), context.today(), null, context);
+    }
+
+    /** Meta da semana entra em qualquer dia de hoje em diante: ela não conta para o dia cumprido. */
+    private OccurrenceResponse placeGoal(Task task, WeeklyPlan plan, LocalDate date, LocalTime time, Context context) {
+        if (date.isBefore(context.today())) {
+            throw new BusinessException(ErrorCode.DAY_LOCKED);
+        }
+        if (occurrences.existsByTaskIdAndOccurrenceDate(task.getId(), date)) {
+            throw new BusinessException(ErrorCode.OCCURRENCE_ALREADY_ON_DATE);
+        }
+        requireRoom(task.getUserId(), date, TaskKind.MANDATORY);
+        TaskOccurrence occurrence = occurrences.save(TaskOccurrence.fromGoal(task, plan, date, time,
+                rewards.baseCoinsFor(TaskKind.MANDATORY), calendar.now()));
         return mapper.toResponse(occurrence, context.today(), context.onboardingOpen());
     }
 
@@ -254,7 +285,13 @@ public class PlanningService {
         WeeklyPlan plan = planFor(context, request.date());
         boolean dateChanged = !request.date().equals(occurrence.getOccurrenceDate());
         if (dateChanged) {
-            requirePlaceable(occurrence.getKind(), request.date(), context);
+            if (occurrence.isGoal()) {
+                if (request.date().isBefore(context.today())) {
+                    throw new BusinessException(ErrorCode.DAY_LOCKED);
+                }
+            } else {
+                requirePlaceable(occurrence.getKind(), request.date(), context);
+            }
             if (occurrence.getTaskId() != null
                     && occurrences.existsByTaskIdAndOccurrenceDate(occurrence.getTaskId(), request.date())) {
                 throw new BusinessException(ErrorCode.OCCURRENCE_ALREADY_ON_DATE);
@@ -319,7 +356,7 @@ public class PlanningService {
         if (!occurrence.isPending()) {
             throw new BusinessException(ErrorCode.OCCURRENCE_NOT_PENDING);
         }
-        if (!DayLockPolicy.canTakeOut(occurrence.getOccurrenceDate(), context.today(), context.onboardingOpen())) {
+        if (!OccurrenceMapper.removable(occurrence, context.today(), context.onboardingOpen())) {
             throw new BusinessException(ErrorCode.DAY_LOCKED);
         }
     }

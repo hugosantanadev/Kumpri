@@ -18,6 +18,11 @@ public record TaskResponse(
         Integer durationMinutes,
         boolean requiresProof,
         List<ScheduleEntry> schedule,
+        Integer weeklyTarget,
+        List<Option> options,
         boolean archived,
         Instant createdAt) {
+
+    public record Option(UUID id, String name) {
+    }
 }

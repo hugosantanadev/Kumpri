@@ -28,6 +28,9 @@ public class TaskMapper {
                 task.getDurationMinutes(),
                 task.isRequiresProof(),
                 task.slots().stream().map(slot -> new ScheduleEntry(slot.day(), slot.time())).toList(),
+                task.getWeeklyTarget(),
+                task.getOptions().stream().map(option -> new TaskResponse.Option(option.getId(), option.getName()))
+                        .toList(),
                 task.isArchived(),
                 task.getCreatedAt());
     }

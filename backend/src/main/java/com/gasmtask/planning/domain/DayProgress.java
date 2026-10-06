@@ -2,7 +2,10 @@ package com.gasmtask.planning.domain;
 
 import java.util.Collection;
 
-/** Contagem de um dia: base da tela Hoje, do streak e do fechamento. */
+/**
+ * Contagem de um dia: base da tela Hoje, do streak e do fechamento. As metas da semana postas no dia contam
+ * junto com as extras: o dia continua sendo cumprido pelas obrigatórias de dia fixo.
+ */
 public record DayProgress(int mandatoryPlanned, int mandatoryDone, int extrasPlanned, int extrasDone,
                           int points, int coins) {
 
@@ -15,7 +18,7 @@ public record DayProgress(int mandatoryPlanned, int mandatoryDone, int extrasPla
         int coins = 0;
         for (TaskOccurrence occurrence : occurrences) {
             boolean done = occurrence.isCompleted();
-            if (occurrence.isMandatory()) {
+            if (occurrence.countsForDay()) {
                 mandatoryPlanned++;
                 mandatoryDone += done ? 1 : 0;
             } else {

@@ -59,14 +59,15 @@ public class TaskOccurrence {
     @Column(nullable = false, length = 20, updatable = false)
     private TaskCategory category;
 
+    /** Só muda numa meta da semana concluída além da meta, que passa a valer como extra. */
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10, updatable = false)
+    @Column(nullable = false, length = 10)
     private TaskKind kind;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private int points;
 
-    @Column(name = "base_coins", nullable = false, updatable = false)
+    @Column(name = "base_coins", nullable = false)
     private int baseCoins;
 
     @Column(name = "duration_minutes", updatable = false)
@@ -94,6 +95,16 @@ public class TaskOccurrence {
     @Column(name = "proof_attached", nullable = false)
     private boolean proofAttached;
 
+    /** Veio de uma meta da semana: não conta para o dia cumprido e, se não for feita, sai do dia sem custar XP. */
+    @Column(nullable = false, updatable = false)
+    private boolean goal;
+
+    @Column(name = "option_id")
+    private UUID optionId;
+
+    @Column(name = "option_name", length = 40)
+    private String optionName;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -111,6 +122,14 @@ public class TaskOccurrence {
         occurrence.baseCoins = baseCoins;
         occurrence.durationMinutes = task.getDurationMinutes();
         occurrence.requiresProof = task.isRequiresProof();
+        return occurrence;
+    }
+
+    /** Meta da semana posta num dia. Vale como obrigatória; se for concluída além da meta, vira extra. */
+    public static TaskOccurrence fromGoal(Task task, WeeklyPlan plan, LocalDate date, LocalTime time, int baseCoins,
+                                          Instant now) {
+        TaskOccurrence occurrence = fromTask(task, plan, date, time, baseCoins, now);
+        occurrence.goal = true;
         return occurrence;
     }
 
@@ -153,6 +172,27 @@ public class TaskOccurrence {
 
     public boolean isMandatory() {
         return kind == TaskKind.MANDATORY;
+    }
+
+    /** Obrigatória de dia fixo: é o que decide se o dia foi cumprido (a meta da semana é cobrada na semana). */
+    public boolean countsForDay() {
+        return kind == TaskKind.MANDATORY && !goal;
+    }
+
+    /** O que passa da meta da semana conta como extra, com a recompensa menor. */
+    public void countAsExtra(int points, int baseCoins) {
+        if (!goal || !isPending()) {
+            throw new IllegalStateException("Só uma meta da semana pendente vira extra");
+        }
+        this.kind = TaskKind.EXTRA;
+        this.points = points;
+        this.baseCoins = baseCoins;
+    }
+
+    /** A opção que a pessoa fez ("Academia"); o nome fica guardado mesmo se a opção sair da missão. */
+    public void chooseOption(UUID optionId, String optionName) {
+        this.optionId = optionId;
+        this.optionName = optionName;
     }
 
     /** Foi planejada antes do próprio dia? Condição do bônus de pontualidade. */

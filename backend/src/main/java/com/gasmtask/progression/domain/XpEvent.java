@@ -50,11 +50,14 @@ public class XpEvent {
     @Column(name = "chest_id", updatable = false)
     private UUID chestId;
 
+    @Column(name = "goal_result_id", updatable = false)
+    private UUID goalResultId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     public static XpEvent of(UUID userId, int amount, XpReason reason, UUID occurrenceId, LocalDate eventDate,
-                             UUID challengeId, UUID chestId, Instant now) {
+                             UUID challengeId, UUID chestId, UUID goalResultId, Instant now) {
         if (amount == 0) {
             throw new IllegalArgumentException("Evento de XP precisa mudar alguma coisa");
         }
@@ -67,6 +70,7 @@ public class XpEvent {
         event.eventDate = eventDate;
         event.challengeId = challengeId;
         event.chestId = chestId;
+        event.goalResultId = goalResultId;
         event.createdAt = now;
         return event;
     }

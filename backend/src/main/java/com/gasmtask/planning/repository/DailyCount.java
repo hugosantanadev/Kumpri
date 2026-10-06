@@ -12,6 +12,14 @@ public interface DailyCount {
 
     TaskKind getKind();
 
+    /** Veio de uma meta da semana: nas contas do dia, vale como extra. */
+    boolean getGoal();
+
+    /** O tipo para as contas do dia: meta da semana conta junto com as extras, como na tela Hoje. */
+    default TaskKind getDayKind() {
+        return getGoal() ? TaskKind.EXTRA : getKind();
+    }
+
     OccurrenceStatus getStatus();
 
     long getTotal();

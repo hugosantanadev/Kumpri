@@ -65,7 +65,7 @@ public class RankingRepository {
                 CROSS JOIN LATERAL (
                     SELECT count(*) AS planned, count(*) FILTER (WHERE o.status = 'COMPLETED') AS done
                     FROM task_occurrences o
-                    WHERE o.user_id = u.id AND o.kind = 'MANDATORY' AND o.occurrence_date = d.today
+                    WHERE o.user_id = u.id AND o.kind = 'MANDATORY' AND NOT o.goal AND o.occurrence_date = d.today
                 ) t
             )""";
 

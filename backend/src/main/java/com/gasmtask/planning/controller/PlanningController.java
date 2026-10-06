@@ -74,6 +74,14 @@ public class PlanningController {
         return ResponseEntity.created(URI.create("/api/v1/occurrences/" + created.id())).body(created);
     }
 
+    @PostMapping("/tasks/{id}/today")
+    @Operation(summary = "Fazer hoje: põe uma meta da semana no dia de hoje")
+    public ResponseEntity<OccurrenceResponse> doToday(@AuthenticationPrincipal AuthenticatedUser user,
+                                                      @PathVariable UUID id) {
+        OccurrenceResponse created = planning.doToday(user.id(), id);
+        return ResponseEntity.created(URI.create("/api/v1/occurrences/" + created.id())).body(created);
+    }
+
     @PostMapping("/extras")
     @Operation(summary = "Cria uma extra avulsa para um dia a partir de amanhã")
     public ResponseEntity<OccurrenceResponse> createExtra(@AuthenticationPrincipal AuthenticatedUser user,

@@ -130,7 +130,10 @@ public class DemoDataSeeder implements ApplicationRunner {
         return userId;
     }
 
-    /** A rotina da demo: estudo nos dias úteis, Bíblia todo dia, academia três vezes e leitura à noite. */
+    /**
+     * A rotina da demo: estudo nos dias úteis, Bíblia todo dia, academia três vezes (musculação ou cardio),
+     * leitura à noite e inglês como meta da semana, sem dia fixo.
+     */
     private static List<TaskRequest> missions() {
         List<DayOfWeek> weekdays = List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
                 DayOfWeek.THURSDAY, DayOfWeek.FRIDAY);
@@ -138,17 +141,25 @@ public class DemoDataSeeder implements ApplicationRunner {
                 mission("Estudar Java", TaskCategory.STUDY, weekdays, LocalTime.of(8, 0), 60),
                 mission("Bíblia", TaskCategory.SPIRITUALITY, List.of(DayOfWeek.values()), LocalTime.of(21, 0), 20),
                 mission("Academia", TaskCategory.EXERCISE,
-                        List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), LocalTime.of(18, 0), 60),
+                        List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), LocalTime.of(18, 0), 60,
+                        List.of("Musculação", "Cardio")),
                 mission("Ler 20 páginas", TaskCategory.READING,
                         List.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY), LocalTime.of(22, 0), 30),
                 mission("Projeto pessoal", TaskCategory.PROJECT, List.of(DayOfWeek.SATURDAY), LocalTime.of(10, 0),
-                        120));
+                        120),
+                new TaskRequest("Inglês", null, TaskCategory.STUDY, TaskKind.MANDATORY, null, 30, false, List.of(), 3,
+                        List.of(), false));
     }
 
     private static TaskRequest mission(String name, TaskCategory category, List<DayOfWeek> days, LocalTime time,
                                        int minutes) {
+        return mission(name, category, days, time, minutes, List.of());
+    }
+
+    private static TaskRequest mission(String name, TaskCategory category, List<DayOfWeek> days, LocalTime time,
+                                       int minutes, List<String> options) {
         return new TaskRequest(name, null, category, TaskKind.MANDATORY, null, minutes, false,
-                days.stream().map(day -> new ScheduleEntry(day, time)).toList(), true);
+                days.stream().map(day -> new ScheduleEntry(day, time)).toList(), null, options, true);
     }
 
     /**

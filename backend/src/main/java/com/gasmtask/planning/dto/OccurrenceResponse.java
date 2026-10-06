@@ -3,17 +3,22 @@ package com.gasmtask.planning.dto;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.UUID;
 
 import com.gasmtask.planning.domain.OccurrenceStatus;
 import com.gasmtask.task.domain.TaskCategory;
 import com.gasmtask.task.domain.TaskKind;
+import com.gasmtask.task.dto.TaskResponse;
 
 /**
  * Uma tarefa num dia.
  *
- * @param coins     moedas base da tarefa (sem bônus)
- * @param removable se pode ser removida, movida ou ter o horário trocado agora (regra do dia congelado)
+ * @param coins      moedas base da tarefa (sem bônus)
+ * @param removable  se pode ser removida, movida ou ter o horário trocado agora (regra do dia congelado)
+ * @param goal       veio de uma meta da semana: não conta para o dia cumprido
+ * @param options    opções da missão; ao concluir, a pessoa diz qual fez
+ * @param optionName a opção escolhida na conclusão
  */
 public record OccurrenceResponse(
         UUID id,
@@ -33,5 +38,8 @@ public record OccurrenceResponse(
         Integer earnedPoints,
         Integer earnedCoins,
         boolean proofAttached,
-        boolean removable) {
+        boolean removable,
+        boolean goal,
+        List<TaskResponse.Option> options,
+        String optionName) {
 }

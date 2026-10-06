@@ -165,6 +165,24 @@ export type Today = {
   challenges: DailyChallenge[]
   /** Baú semanal ainda fechado; null se não houver. */
   pendingChest: Chest | null
+  /** Metas da semana ("Java 1/3"), com o atalho "Fazer hoje". */
+  weeklyGoals: WeeklyGoal[]
+}
+
+/**
+ * Uma meta da semana no painel da tela Hoje. `done` pode passar de `target` (o excedente vale como extra);
+ * `planned` são as vezes postas em dias e ainda não feitas; `todayOccurrenceId`, a de hoje, se houver.
+ */
+export type WeeklyGoal = {
+  taskId: string
+  name: string
+  category: TaskCategory
+  target: number
+  done: number
+  planned: number
+  todayOccurrenceId: string | null
+  todayStatus: OccurrenceStatus | null
+  options: MissionOption[]
 }
 
 export type ChallengeCode = 'EARLY_BIRD' | 'ON_TIME' | 'PHOTO' | 'EXTRA_MILE' | 'VARIETY' | 'FULL_DAY' | 'MARATHON'
@@ -475,7 +493,14 @@ export type XpChange = {
   unlockedItems: StoreItem[]
 }
 
-export type XpReason = 'TASK_COMPLETED' | 'DAY_FULFILLED' | 'TASK_MISSED' | 'BACKFILL' | 'CHALLENGE_COMPLETED' | 'CHEST_OPENED'
+export type XpReason =
+  | 'TASK_COMPLETED'
+  | 'DAY_FULFILLED'
+  | 'TASK_MISSED'
+  | 'BACKFILL'
+  | 'CHALLENGE_COMPLETED'
+  | 'CHEST_OPENED'
+  | 'WEEKLY_GOAL'
 
 export type Progression = {
   status: RankStatus

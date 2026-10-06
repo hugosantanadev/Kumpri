@@ -17,5 +17,7 @@ public interface CoinTransactionRepository extends JpaRepository<CoinTransaction
 
     boolean existsByChestId(UUID chestId);
 
+    boolean existsByGoalResultId(UUID goalResultId);
+
     Page<CoinTransaction> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
 }

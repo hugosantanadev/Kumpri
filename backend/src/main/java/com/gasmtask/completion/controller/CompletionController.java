@@ -36,10 +36,12 @@ public class CompletionController {
     }
 
     @PostMapping("/{id}/complete")
-    @Operation(summary = "Conclui a tarefa de hoje; a foto (campo proof, multipart) é opcional, salvo se a missão exigir")
+    @Operation(summary = "Conclui a tarefa de hoje; a foto (campo proof, multipart) é opcional, salvo se a missão "
+            + "exigir; optionId diz qual opção da missão foi feita")
     public CompletionResponse complete(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id,
-                                       @RequestParam(name = "proof", required = false) MultipartFile proof) {
-        return completionService.complete(user.id(), id, proof);
+                                       @RequestParam(name = "proof", required = false) MultipartFile proof,
+                                       @RequestParam(required = false) UUID optionId) {
+        return completionService.complete(user.id(), id, proof, optionId);
     }
 
     @PostMapping(path = "/{id}/proof", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -20,5 +20,7 @@ public interface XpEventRepository extends JpaRepository<XpEvent, UUID> {
 
     boolean existsByChestId(UUID chestId);
 
+    boolean existsByGoalResultId(UUID goalResultId);
+
     List<XpEvent> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
 }

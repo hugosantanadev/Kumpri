@@ -23,6 +23,7 @@ import com.gasmtask.planning.domain.DayProgress;
 import com.gasmtask.planning.domain.TaskOccurrence;
 import com.gasmtask.planning.mapper.OccurrenceMapper;
 import com.gasmtask.planning.repository.TaskOccurrenceRepository;
+import com.gasmtask.planning.service.WeeklyGoalService;
 import com.gasmtask.progression.service.ProgressionService;
 import com.gasmtask.progression.service.ProgressionService.XpChange;
 import com.gasmtask.shared.exception.BusinessException;
@@ -33,6 +34,9 @@ import com.gasmtask.store.service.EquipmentService;
 import com.gasmtask.streak.domain.StreakView;
 import com.gasmtask.streak.service.DayClosingService;
 import com.gasmtask.streak.service.StreakService;
+import com.gasmtask.task.domain.Task;
+import com.gasmtask.task.domain.TaskOption;
+import com.gasmtask.task.repository.TaskRepository;
 import com.gasmtask.user.service.UserService;
 import com.gasmtask.user.service.UserTimeInfo;
 
@@ -64,13 +68,16 @@ public class TaskCompletionService {
     private final AttributeService attributes;
     private final ChallengeService challenges;
     private final EquipmentService equipment;
+    private final TaskRepository tasks;
+    private final WeeklyGoalService weeklyGoals;
 
     public TaskCompletionService(TaskOccurrenceRepository occurrences, ProofRepository proofs, FileStorage storage,
                                  WalletService wallet, StreakService streaks, DayClosingService closing,
                                  RewardPolicy rewards, UserService users, UserCalendar calendar,
                                  OccurrenceMapper mapper, AchievementService achievements,
                                  ProgressionService progression, AttributeService attributes,
-                                 ChallengeService challenges, EquipmentService equipment) {
+                                 ChallengeService challenges, EquipmentService equipment, TaskRepository tasks,
+                                 WeeklyGoalService weeklyGoals) {
         this.occurrences = occurrences;
         this.proofs = proofs;
         this.storage = storage;
@@ -86,10 +93,12 @@ public class TaskCompletionService {
         this.attributes = attributes;
         this.challenges = challenges;
         this.equipment = equipment;
+        this.tasks = tasks;
+        this.weeklyGoals = weeklyGoals;
     }
 
     @Transactional
-    public CompletionResponse complete(UUID userId, UUID occurrenceId, MultipartFile proofFile) {
+    public CompletionResponse complete(UUID userId, UUID occurrenceId, MultipartFile proofFile, UUID optionId) {
         // O dia anterior precisa estar fechado antes de calcular o streak de hoje
         closing.closePendingDays(userId);
         // Os desafios de hoje são sorteados antes, para que esta conclusão já conte para eles
@@ -109,6 +118,17 @@ public class TaskCompletionService {
         if (occurrence.isRequiresProof() && upload == null) {
             throw new BusinessException(ErrorCode.PROOF_REQUIRED);
         }
+
+        Task task = occurrence.getTaskId() == null ? null : tasks.findById(occurrence.getTaskId()).orElse(null);
+        if (optionId != null) {
+            TaskOption option = task == null ? null : task.option(optionId).orElse(null);
+            if (option == null) {
+                throw new BusinessException(ErrorCode.REQUEST_FAILED, "Essa opção não é desta missão.");
+            }
+            occurrence.chooseOption(option.getId(), option.getName());
+        }
+        // Meta da semana já batida: esta vez conta como extra
+        weeklyGoals.settleBeforeCompletion(occurrence, task);
 
         List<TaskOccurrence> todays = occurrences.findByUserIdAndOccurrenceDate(userId, today);
         boolean wasFulfilled = DayProgress.of(todays).fulfilled();

@@ -152,7 +152,7 @@ public class StatsService {
                                                   Function<LocalDate, LocalDate> key) {
         Map<LocalDate, PeriodTotals> totals = new HashMap<>();
         for (DailyCount count : occurrences.countByDay(userId, from, to)) {
-            PeriodTotals row = PeriodTotals.EMPTY.plus(count.getKind(), count.getStatus(), (int) count.getTotal(),
+            PeriodTotals row = PeriodTotals.EMPTY.plus(count.getDayKind(), count.getStatus(), (int) count.getTotal(),
                     (int) count.getPoints(), (int) count.getCoins());
             totals.merge(key.apply(count.getDate()), row, PeriodTotals::plus);
         }
