@@ -1,5 +1,6 @@
 package com.gasmtask.store.domain;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import com.gasmtask.character.domain.CharacterSlot;
@@ -63,6 +64,17 @@ public class StoreItem {
     private EquipmentTrack track;
 
     private Integer tier;
+
+    /** Item de época: só fica à venda dentro da janela da época. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    private Season season;
+
+    /** À venda agora: disponível na loja e, se for de época, dentro da janela. */
+    public boolean isOnSale(LocalDate today) {
+        return available && (season == null || season.isActive(today));
+    }
+
 
     /** O catálogo nasce na migration; esta fábrica serve a testes. */
     public static StoreItem of(String code, String name, StoreItemCategory category, CharacterSlot slot, int price) {

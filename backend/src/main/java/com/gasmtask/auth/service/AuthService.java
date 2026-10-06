@@ -45,7 +45,8 @@ public class AuthService {
     public AuthSession register(RegisterRequest request) {
         String passwordHash = passwordEncoder.encode(request.password());
         UserResponse user = userService.register(
-                new NewUser(request.email(), passwordHash, request.displayName(), request.timeZone()));
+                new NewUser(request.email(), passwordHash, request.displayName(), request.timeZone(),
+                        request.referralCode()));
         return openSession(user);
     }
 

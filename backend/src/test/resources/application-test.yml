@@ -15,3 +15,7 @@ app:
     # O ChallengeIT liga as recompensas para testar o pagamento.
     xp-reward: 0
     coin-reward: 0
+  spices:
+    # A categoria em alta muda com a data; nos testes ela não paga, para as contas de moedas não dependerem do
+    # dia em que rodam. O SpiceIT liga o bônus para testar o pagamento.
+    trending-bonus: 0

@@ -14,6 +14,7 @@ import com.gasmtask.character.domain.Career;
 import com.gasmtask.character.service.AttributeService;
 import com.gasmtask.economy.service.WalletService;
 import com.gasmtask.outing.service.OutingService;
+import com.gasmtask.user.service.ReferralService;
 import com.gasmtask.planning.domain.DayProgress;
 import com.gasmtask.planning.domain.TaskOccurrence;
 import com.gasmtask.planning.repository.TaskOccurrenceRepository;
@@ -56,12 +57,14 @@ public class DayClosingService {
     private final AttributeService attributes;
     private final WalletService wallet;
     private final OutingService outings;
+    private final ReferralService referrals;
 
     public DayClosingService(StreakRepository streaks, DailyResultRepository dailyResults,
                              TaskOccurrenceRepository occurrences, WeeklyPlanRepository plans, UserService users,
                              UserCalendar calendar, AchievementService achievements,
                              ProgressionService progression, WeeklyGoalService weeklyGoals,
-                             AttributeService attributes, WalletService wallet, OutingService outings) {
+                             AttributeService attributes, WalletService wallet, OutingService outings,
+                             ReferralService referrals) {
         this.streaks = streaks;
         this.dailyResults = dailyResults;
         this.occurrences = occurrences;
@@ -74,6 +77,7 @@ public class DayClosingService {
         this.attributes = attributes;
         this.wallet = wallet;
         this.outings = outings;
+        this.referrals = referrals;
     }
 
     @Transactional
@@ -113,6 +117,7 @@ public class DayClosingService {
                 int intelligence = attributes.levels(userId).getOrDefault(Attribute.INTELLIGENCE, 1);
                 wallet.creditSalary(userId, date, Career.of(intelligence).salary());
                 outings.planFor(userId, date, day);
+                referrals.onDayFulfilled(userId);
             }
             if (date.getDayOfWeek() == DayOfWeek.SUNDAY) {
                 weeklyGoals.closeWeek(userId, UserCalendar.weekStartOf(date), info.zone());

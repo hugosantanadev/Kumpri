@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -48,6 +49,14 @@ public class UserService {
         Instant now = clock.instant();
         User user = User.register(email, newUser.passwordHash(), newUser.displayName(),
                 ZoneId.of(newUser.timeZone()), now);
+        if (newUser.referralCode() != null && !newUser.referralCode().isBlank()) {
+            User referrer = repository.findByReferralCode(newUser.referralCode().strip().toUpperCase(Locale.ROOT))
+                    .orElseThrow(() -> new BusinessException(ErrorCode.REFERRAL_NOT_FOUND));
+            user.referredBy(referrer.getId());
+        }
+        while (repository.existsByReferralCode(user.getReferralCode())) {
+            user.newReferralCode();
+        }
         try {
             repository.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {

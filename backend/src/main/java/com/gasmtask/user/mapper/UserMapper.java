@@ -17,6 +17,7 @@ public final class UserMapper {
                 user.isRankingVisible(),
                 user.getCreatedAt(),
                 user.getActiveTitle(),
-                user.getPlan());
+                user.getPlan(),
+                user.getReferralCode());
     }
 }

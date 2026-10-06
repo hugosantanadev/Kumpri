@@ -33,11 +33,14 @@ public class AccountService {
             SELECT json_build_object(
               'profile', (SELECT row_to_json(x) FROM (
                   SELECT id, email, display_name, time_zone, ranking_visible, active_title, plan,
-                         reminder_tasks_enabled, reminder_lead_minutes, bedtime, wake_time, created_at
+                         reminder_tasks_enabled, reminder_lead_minutes, bedtime, wake_time, referral_code,
+                         referred_by IS NOT NULL AS invited, created_at
                   FROM users WHERE id = :id) x),
               'missions', (SELECT coalesce(json_agg(x), '[]') FROM (
                   SELECT t.*, (SELECT coalesce(json_agg(s), '[]') FROM (
-                      SELECT day_of_week, planned_time FROM task_schedules WHERE task_id = t.id) s) AS schedule
+                      SELECT day_of_week, planned_time FROM task_schedules WHERE task_id = t.id) s) AS schedule,
+                    (SELECT coalesce(json_agg(o.name ORDER BY o.position), '[]') FROM task_options o
+                      WHERE o.task_id = t.id) AS options
                   FROM tasks t WHERE t.user_id = :id ORDER BY t.created_at) x),
               'occurrences', (SELECT coalesce(json_agg(x), '[]') FROM (
                   SELECT * FROM task_occurrences WHERE user_id = :id ORDER BY occurrence_date) x),
@@ -64,7 +67,15 @@ public class AccountService {
               'challenges', (SELECT coalesce(json_agg(x), '[]') FROM (
                   SELECT * FROM daily_challenges WHERE user_id = :id ORDER BY challenge_date) x),
               'chests', (SELECT coalesce(json_agg(x), '[]') FROM (
-                  SELECT * FROM weekly_chests WHERE user_id = :id ORDER BY week_start) x)
+                  SELECT * FROM weekly_chests WHERE user_id = :id ORDER BY week_start) x),
+              'weeklyGoals', (SELECT coalesce(json_agg(x), '[]') FROM (
+                  SELECT * FROM weekly_goal_results WHERE user_id = :id ORDER BY week_start) x),
+              'nightOutings', (SELECT coalesce(json_agg(x), '[]') FROM (
+                  SELECT * FROM night_outings WHERE user_id = :id ORDER BY outing_date) x),
+              'reading', (SELECT coalesce(json_agg(x), '[]') FROM (
+                  SELECT * FROM reading_books WHERE user_id = :id ORDER BY started_at) x),
+              'bookTips', (SELECT coalesce(json_agg(x), '[]') FROM (
+                  SELECT book_code, reason, created_at FROM book_tips WHERE user_id = :id ORDER BY created_at) x)
             )::text
             """;
 

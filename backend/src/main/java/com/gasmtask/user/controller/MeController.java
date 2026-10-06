@@ -1,11 +1,13 @@
 package com.gasmtask.user.controller;
 
 import com.gasmtask.shared.security.AuthenticatedUser;
+import com.gasmtask.user.dto.ReferralResponse;
 import com.gasmtask.user.dto.ReminderSettingsRequest;
 import com.gasmtask.user.dto.ReminderSettingsResponse;
 import com.gasmtask.user.dto.UpdateProfileRequest;
 import com.gasmtask.user.dto.UserResponse;
 import com.gasmtask.user.service.AccountService;
+import com.gasmtask.user.service.ReferralService;
 import com.gasmtask.user.service.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,10 +32,18 @@ public class MeController {
 
     private final UserService userService;
     private final AccountService accountService;
+    private final ReferralService referralService;
 
-    public MeController(UserService userService, AccountService accountService) {
+    public MeController(UserService userService, AccountService accountService, ReferralService referralService) {
         this.userService = userService;
         this.accountService = accountService;
+        this.referralService = referralService;
+    }
+
+    @GetMapping("/referrals")
+    @Operation(summary = "Convites: seu código, quem entrou com ele e os pets ganhos")
+    public ReferralResponse referrals(@AuthenticationPrincipal AuthenticatedUser user) {
+        return referralService.summary(user.id());
     }
 
     @GetMapping("/export")

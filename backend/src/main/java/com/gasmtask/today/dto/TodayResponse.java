@@ -9,6 +9,7 @@ import com.gasmtask.chest.dto.ChestResponse;
 import com.gasmtask.outing.dto.OutingResponse;
 import com.gasmtask.planning.dto.OccurrenceResponse;
 import com.gasmtask.planning.dto.WeeklyGoalResponse;
+import com.gasmtask.spice.dto.SpicesResponse;
 import com.gasmtask.progression.dto.RankStatusResponse;
 import com.gasmtask.shared.time.TimeOfDay;
 import com.gasmtask.streak.dto.StreakResponse;
@@ -21,6 +22,7 @@ import com.gasmtask.streak.dto.StreakResponse;
  * @param pendingChest     baú semanal ainda fechado; nulo se não houver
  * @param weeklyGoals      metas da semana ("Java 1/3"), com o atalho "Fazer hoje"
  * @param pendingOuting    saída da noite com o presente por pegar; nula se não houver
+ * @param spices           categoria em alta do dia e o café do quarto
  */
 public record TodayResponse(
         LocalDate date,
@@ -35,5 +37,6 @@ public record TodayResponse(
         List<DailyChallengeResponse> challenges,
         ChestResponse pendingChest,
         List<WeeklyGoalResponse> weeklyGoals,
-        OutingResponse pendingOuting) {
+        OutingResponse pendingOuting,
+        SpicesResponse spices) {
 }

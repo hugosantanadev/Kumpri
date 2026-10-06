@@ -58,9 +58,16 @@ public record RewardPolicy(
     }
 
     public Reward rewardFor(int points, int baseCoins, boolean onTime, boolean withProof, int equipmentBonus) {
-        if (equipmentBonus < 0) {
-            throw new IllegalArgumentException("Bônus de melhoria inválido");
+        return rewardFor(points, baseCoins, onTime, withProof, equipmentBonus, 0, 0);
+    }
+
+    /** Com os temperos: categoria em alta do dia e café tomado na hora anterior. */
+    public Reward rewardFor(int points, int baseCoins, boolean onTime, boolean withProof, int equipmentBonus,
+                            int trendingBonus, int coffeeBonus) {
+        if (equipmentBonus < 0 || trendingBonus < 0 || coffeeBonus < 0) {
+            throw new IllegalArgumentException("Bônus inválido");
         }
-        return new Reward(points, baseCoins, onTime ? onTimeBonus : 0, withProof ? proofBonus : 0, equipmentBonus);
+        return new Reward(points, baseCoins, onTime ? onTimeBonus : 0, withProof ? proofBonus : 0, equipmentBonus,
+                trendingBonus, coffeeBonus);
     }
 }

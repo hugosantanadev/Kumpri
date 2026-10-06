@@ -34,6 +34,7 @@ import com.gasmtask.shared.exception.BusinessException;
 import com.gasmtask.shared.exception.ErrorCode;
 import com.gasmtask.shared.storage.FileStorage;
 import com.gasmtask.shared.time.UserCalendar;
+import com.gasmtask.spice.service.SpiceService;
 import com.gasmtask.store.service.EquipmentService;
 import com.gasmtask.streak.domain.StreakView;
 import com.gasmtask.streak.service.DayClosingService;
@@ -75,6 +76,7 @@ public class TaskCompletionService {
     private final TaskRepository tasks;
     private final WeeklyGoalService weeklyGoals;
     private final BookService books;
+    private final SpiceService spices;
 
     public TaskCompletionService(TaskOccurrenceRepository occurrences, ProofRepository proofs, FileStorage storage,
                                  WalletService wallet, StreakService streaks, DayClosingService closing,
@@ -82,7 +84,7 @@ public class TaskCompletionService {
                                  OccurrenceMapper mapper, AchievementService achievements,
                                  ProgressionService progression, AttributeService attributes,
                                  ChallengeService challenges, EquipmentService equipment, TaskRepository tasks,
-                                 WeeklyGoalService weeklyGoals, BookService books) {
+                                 WeeklyGoalService weeklyGoals, BookService books, SpiceService spices) {
         this.occurrences = occurrences;
         this.proofs = proofs;
         this.storage = storage;
@@ -101,6 +103,7 @@ public class TaskCompletionService {
         this.tasks = tasks;
         this.weeklyGoals = weeklyGoals;
         this.books = books;
+        this.spices = spices;
     }
 
     @Transactional
@@ -141,8 +144,11 @@ public class TaskCompletionService {
 
         boolean onTime = rewards.isOnTime(today, occurrence.getPlannedTime(), occurrence.getDurationMinutes(),
                 occurrence.plannedInAdvance(info.zone()), now);
+        // Temperos: categoria em alta do dia e café tomado na hora anterior (que é usado agora)
+        int trendingBonus = spices.trendingBonus(occurrence.getCategory(), today);
+        int coffeeBonus = spices.settleCompletion(userId, onTime);
         Reward reward = rewards.rewardFor(occurrence.getPoints(), occurrence.getBaseCoins(), onTime, upload != null,
-                equipment.coinBonus(userId, occurrence.getCategory()));
+                equipment.coinBonus(userId, occurrence.getCategory()), trendingBonus, coffeeBonus);
         occurrence.complete(now.toInstant(), onTime, reward);
         if (upload != null) {
             storeProof(userId, occurrence, upload, now.toInstant());
@@ -151,6 +157,8 @@ public class TaskCompletionService {
         wallet.creditReward(userId, occurrence.getId(), CoinTransactionReason.ON_TIME_BONUS, reward.onTimeBonus());
         wallet.creditReward(userId, occurrence.getId(), CoinTransactionReason.PROOF_BONUS, reward.proofBonus());
         wallet.creditReward(userId, occurrence.getId(), CoinTransactionReason.EQUIPMENT_BONUS, reward.equipmentBonus());
+        wallet.creditReward(userId, occurrence.getId(), CoinTransactionReason.TRENDING_BONUS, reward.trendingBonus());
+        wallet.creditReward(userId, occurrence.getId(), CoinTransactionReason.COFFEE_BONUS, reward.coffeeBonus());
 
         // A ocorrência concluída é a mesma instância que está na lista de hoje
         DayProgress progress = DayProgress.of(todays);

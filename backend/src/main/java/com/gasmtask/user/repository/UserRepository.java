@@ -15,6 +15,14 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByEmail(String email);
 
+    boolean existsByReferralCode(String referralCode);
+
+    Optional<User> findByReferralCode(String referralCode);
+
+    long countByReferredBy(UUID referrer);
+
+    long countByReferredByAndReferralRewardedTrue(UUID referrer);
+
     @Query("select u.id from User u order by u.createdAt")
     List<UUID> findAllIds();
 }

@@ -13,5 +13,6 @@ public record UserResponse(
         boolean rankingVisible,
         Instant createdAt,
         String activeTitle,
-        Plan plan) {
+        Plan plan,
+        String referralCode) {
 }

@@ -1,5 +1,6 @@
 package com.gasmtask.user.domain;
 
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Locale;
@@ -57,6 +58,18 @@ public class User {
     @Column(nullable = false, length = 10)
     private Plan plan;
 
+    /** Código de convite desta pessoa (8 letras e números, sem os que se confundem). */
+    @Column(name = "referral_code", nullable = false, length = 8)
+    private String referralCode;
+
+    /** Quem convidou; nulo para quem chegou sozinho. */
+    @Column(name = "referred_by")
+    private UUID referredBy;
+
+    /** O primeiro dia cumprido já rendeu o pet de quem convidou. */
+    @Column(name = "referral_rewarded", nullable = false)
+    private boolean referralRewarded;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -78,7 +91,36 @@ public class User {
         user.plan = Plan.FREE;
         user.createdAt = now;
         user.updatedAt = now;
+        user.newReferralCode();
         return user;
+    }
+
+    private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    /** Troca o código de convite por outro aleatório (usado também se o sorteado já existir). */
+    public void newReferralCode() {
+        StringBuilder code = new StringBuilder(8);
+        for (int index = 0; index < 8; index++) {
+            code.append(CODE_ALPHABET.charAt(RANDOM.nextInt(CODE_ALPHABET.length())));
+        }
+        referralCode = code.toString();
+    }
+
+    public void referredBy(UUID referrer) {
+        if (referrer.equals(id)) {
+            throw new IllegalArgumentException("Ninguém se convida");
+        }
+        referredBy = referrer;
+    }
+
+    /** Marca que o primeiro dia cumprido já rendeu o pet de quem convidou. Devolve se marcou agora. */
+    public boolean rewardReferral() {
+        if (referredBy == null || referralRewarded) {
+            return false;
+        }
+        referralRewarded = true;
+        return true;
     }
 
     public void rename(String newDisplayName, Instant now) {

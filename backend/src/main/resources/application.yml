@@ -82,6 +82,11 @@ app:
   goals:                            # metas da semana ("Java 3x"), cobradas no fim da semana
     bonus-xp: 10                    # bateu a meta; ficar abaixo custa missed-mandatory-penalty por vez que faltou
     bonus-coins: 5
+  spices:                           # temperos: categoria em alta do dia e café no quarto
+    trending-bonus: 2               # moedas a mais nas tarefas da categoria em alta
+    coffee-bonus: 1                 # moeda a mais na próxima tarefa depois de tomar o café
+    coffee-ready: PT2H              # o café fica pronto no quarto por 2 horas
+    coffee-active: PT1H             # depois de tomado, vale para a próxima conclusão na hora seguinte
   books:                            # dicas de livro: busca na loja por título e autor
     store-search-url: https://www.amazon.com.br/s
     affiliate-tag: ${BOOKS_AFFILIATE_TAG:}   # tag do programa de afiliados; vazio = link sem tag

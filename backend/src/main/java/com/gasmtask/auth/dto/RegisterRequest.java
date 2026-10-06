@@ -24,5 +24,8 @@ public record RegisterRequest(
 
         @NotBlank(message = "informe o fuso horário")
         @ValidTimeZone
-        String timeZone) {
+        String timeZone,
+
+        @Size(max = 8, message = "o código de convite tem 8 caracteres")
+        String referralCode) {
 }

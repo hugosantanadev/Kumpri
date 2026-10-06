@@ -1,5 +1,6 @@
 package com.gasmtask.store.service;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,6 +19,8 @@ import com.gasmtask.store.mapper.StoreMapper;
 import com.gasmtask.store.repository.InventoryItemRepository;
 import com.gasmtask.store.repository.StoreItemRepository;
 
+import com.gasmtask.user.service.UserService;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,15 +34,17 @@ public class StoreService {
     private final UserCalendar calendar;
     private final StoreMapper mapper;
     private final EquipmentService equipment;
+    private final UserService users;
 
     public StoreService(StoreItemRepository storeItems, InventoryItemRepository inventory, WalletService wallet,
-                        UserCalendar calendar, StoreMapper mapper, EquipmentService equipment) {
+                        UserCalendar calendar, StoreMapper mapper, EquipmentService equipment, UserService users) {
         this.storeItems = storeItems;
         this.inventory = inventory;
         this.wallet = wallet;
         this.calendar = calendar;
         this.mapper = mapper;
         this.equipment = equipment;
+        this.users = users;
     }
 
     @Transactional(readOnly = true)
@@ -48,7 +53,12 @@ public class StoreService {
                 ? storeItems.findByAvailableTrueOrderBySortOrderAsc()
                 : storeItems.findByAvailableTrueAndCategoryOrderBySortOrderAsc(category);
         Set<UUID> owned = new HashSet<>(inventory.findStoreItemIdsByUserId(userId));
-        return items.stream().map(item -> mapper.toResponse(item, owned.contains(item.getId()))).toList();
+        LocalDate today = calendar.today(users.timeInfo(userId).zone());
+        // Itens de época só aparecem na época (os já comprados continuam na coleção)
+        return items.stream()
+                .filter(item -> item.isOnSale(today) || owned.contains(item.getId()))
+                .map(item -> mapper.toResponse(item, owned.contains(item.getId())))
+                .toList();
     }
 
     /**
@@ -61,6 +71,9 @@ public class StoreService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "Item não encontrado."));
         if (!item.isAvailable()) {
             throw new BusinessException(ErrorCode.ITEM_NOT_AVAILABLE);
+        }
+        if (!item.isOnSale(calendar.today(users.timeInfo(userId).zone()))) {
+            throw new BusinessException(ErrorCode.SEASON_OVER);
         }
         if (inventory.existsByUserIdAndStoreItemId(userId, item.getId())) {
             throw new BusinessException(ErrorCode.ITEM_ALREADY_OWNED);
