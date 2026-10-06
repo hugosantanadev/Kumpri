@@ -188,6 +188,25 @@ export type CollectedOuting = { outing: Outing; coins: number; itemGranted: bool
 
 export type BookTipReason = 'WISDOM' | 'OUTING' | 'WELCOME'
 
+/** Trilha pronta: pacote de missões para começar ("Ficar forte", "Passar na prova"...). */
+export type Journey = {
+  code: string
+  name: string
+  pitch: string
+  category: TaskCategory
+  missions: {
+    name: string
+    category: TaskCategory
+    kind: TaskKind
+    weeklyTarget: number | null
+    schedule: ScheduleEntry[]
+    options: string[]
+  }[]
+}
+
+/** `skipped`: missões que já existiam com o mesmo nome ou não couberam no dia. */
+export type JourneyStart = { created: Mission[]; skipped: string[]; bookTip: BookTip | null }
+
 /** Um livro da leitura: em andamento (com a página) ou na estante (terminado). */
 export type ReadingBook = {
   id: string

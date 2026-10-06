@@ -34,9 +34,14 @@ export default function MissionsScreen() {
   return (
     <Screen title="Missões" back onRefresh={() => missions.refetch()}>
       <Text tone="pencil">O que você quer fazer e quantas vezes. O plano de cada semana é montado a partir daqui.</Text>
-      <Button block onPress={() => router.push('/missoes/nova')}>
-        Nova missão
-      </Button>
+      <View style={styles.actions}>
+        <Button block onPress={() => router.push('/missoes/nova')}>
+          Nova missão
+        </Button>
+        <Button block variant="secondary" onPress={() => router.push('/trilhas')}>
+          Trilhas prontas
+        </Button>
+      </View>
       <ToggleGroup label="Quais missões" value={view} options={VIEWS} onChange={setView} />
 
       {missions.isPending && <Loading />}
@@ -83,6 +88,7 @@ export default function MissionsScreen() {
 
 const styles = StyleSheet.create({
   list: { gap: space[3] },
+  actions: { gap: space[2] },
   card: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderWidth: 2, borderLeftWidth: 6, borderRadius: radius.m },
   cardText: { flex: 1, gap: 2 },
 })
