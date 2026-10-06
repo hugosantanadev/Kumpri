@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Animated, Dimensions, Easing, Modal, StyleSheet, View } from 'react-native'
+import { Animated, Dimensions, Easing, Linking, Modal, StyleSheet, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 
-import type { OpenedChest, RankRef, StoreItem, TitleCode } from '@shared/api/types'
+import type { BookTip, Career, OpenedChest, RankRef, StoreItem, TitleCode } from '@shared/api/types'
 import { wornCodes } from '@shared/game/pixel/items'
-import { chestSprite } from '@shared/game/pixel/art/scenery'
+import { BOOK, LAPTOP, chestSprite } from '@shared/game/pixel/art/scenery'
 import { momentsOf, type Moment } from '@shared/game/moments'
+import { CAREER_LABEL } from '@shared/lib/career'
 import { CHEST_LABEL, chestLook } from '@shared/lib/chest'
 import { plural } from '@shared/lib/days'
 import { rankLabel } from '@shared/lib/rank'
@@ -53,6 +54,8 @@ export function Celebration() {
             {current.kind === 'title' && <TitleMoment code={current.code} onDone={next} />}
             {current.kind === 'rank' && <RankMoment rank={current.rank} items={current.items} onDone={next} />}
             {current.kind === 'chest' && <ChestMoment result={current.result} onDone={next} />}
+            {current.kind === 'career' && <CareerMoment career={current.career} salary={current.salary} onDone={next} />}
+            {current.kind === 'book' && <BookMoment tip={current.tip} onDone={next} />}
           </View>
         )}
       </View>
@@ -211,6 +214,57 @@ function ChestMoment({ result, onDone }: { result: OpenedChest; onDone: () => vo
   )
 }
 
+function CareerMoment({ career, salary, onDone }: { career: Career; salary: number; onDone: () => void }) {
+  const character = useCharacter()
+  const strength = character.data?.attributes.find((status) => status.attribute === 'STRENGTH')?.level
+  return (
+    <>
+      <Kicker text="Promoção!" />
+      <View style={[styles.stage, styles.row]}>
+        <Avatar wearing={wornCodes(character.data)} strength={strength} scale={6} idle />
+        <PixelSprite sprite={LAPTOP} scale={4} />
+      </View>
+      <Text variant="hero" center accessibilityRole="header">
+        Agora você é {CAREER_LABEL[career]}!
+      </Text>
+      <Text center>
+        A cada dia cumprido entra um salário de <Text variant="bodyBold">{plural(salary, 'moeda', 'moedas')}</Text>.
+      </Text>
+      <View style={styles.actions}>
+        <Button block onPress={onDone}>
+          Continuar
+        </Button>
+      </View>
+    </>
+  )
+}
+
+function BookMoment({ tip, onDone }: { tip: BookTip; onDone: () => void }) {
+  return (
+    <>
+      <Kicker text="Dica de livro" />
+      <View style={styles.stage}>
+        <PixelSprite sprite={BOOK} scale={7} />
+      </View>
+      <Text variant="title" center accessibilityRole="header">
+        {tip.title}
+      </Text>
+      <Text variant="small" tone="pencil" center>
+        {tip.author}
+      </Text>
+      <Text center>{tip.pitch}</Text>
+      <View style={styles.actions}>
+        <Button block onPress={() => void Linking.openURL(tip.link)}>
+          Ver o livro
+        </Button>
+        <Button block variant="quiet" onPress={onDone}>
+          Guardar a dica
+        </Button>
+      </View>
+    </>
+  )
+}
+
 function ItemLine({ item }: { item: StoreItem }) {
   const { colors } = useTheme()
   return (
@@ -254,4 +308,5 @@ const styles = StyleSheet.create({
   itemLine: { flexDirection: 'row', alignItems: 'center', gap: space[3], alignSelf: 'stretch', padding: space[2], borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.m },
   actions: { alignSelf: 'stretch', gap: space[1], marginTop: space[2] },
   flex: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'flex-end', gap: space[2] },
 })

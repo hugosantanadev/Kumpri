@@ -17,6 +17,7 @@ import { publishReward } from '../../../game/rewardFeedback'
 import { wornCodes } from '@shared/game/pixel/items'
 import { useNow } from '../../../lib/useNow'
 import { ChestCard, ChestProgress } from '../../../features/chest/ChestCard'
+import { OutingCard } from '../../../features/outing/OutingCard'
 import { useWeekSummary } from '../../../features/stats/statsApi'
 import { useCharacter } from '../../../features/store/storeApi'
 import { ChallengesPanel } from '../../../features/today/ChallengesPanel'
@@ -101,6 +102,7 @@ function DayContent({ data, period, onSelect }: { data: Today; period: Period; o
           <Text variant="smallBold">Seu protetor salvou a sequência ontem.</Text>
         </View>
       )}
+      {data.pendingOuting && <OutingCard outing={data.pendingOuting} />}
       {data.pendingChest && <ChestCard chest={data.pendingChest} />}
       <ProgressPanel data={data} />
       {next && <NextCard next={next} onSelect={onSelect} />}

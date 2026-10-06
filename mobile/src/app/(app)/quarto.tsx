@@ -13,6 +13,7 @@ import { Empty, Loading } from '../../components/Feedback'
 import { FormAlert } from '../../components/Field'
 import { Screen } from '../../components/Screen'
 import { Text } from '../../components/Text'
+import { useReading } from '../../features/books/booksApi'
 import { ItemSticker } from '../../features/store/ItemSticker'
 import { useCharacter, useEquipment, useRemoveItem, useRoom } from '../../features/store/storeApi'
 import { RoomScene } from '../../game/RoomScene'
@@ -27,6 +28,7 @@ export default function RoomScreen() {
   const remove = useRemoveItem()
   const character = useCharacter()
   const equipment = useEquipment()
+  const reading = useReading()
   const user = useCurrentUser()
   const period = timeOfDay(hourIn(safeTimeZone(user.timeZone), useNow()))
   const strength = character.data?.attributes.find((status) => status.attribute === 'STRENGTH')?.level ?? 1
@@ -41,6 +43,7 @@ export default function RoomScreen() {
           wearing={wornCodes(character.data)}
           sleeping={character.data?.state === 'SLEEPING'}
           strength={strength}
+          books={reading.data?.shelf.length ?? 0}
           period={period}
         />
       )}

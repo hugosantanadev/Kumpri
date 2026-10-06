@@ -22,6 +22,8 @@ type Props = {
   period: Period
   strength?: number
   sleeping?: boolean
+  /** Livros terminados: lombadas na prateleira da parede. */
+  books?: number
   label?: string
 }
 
@@ -36,7 +38,16 @@ const FLOOR_LINE = '#9c6a3e'
  * fica numa camada por cima (para respirar sem redesenhar o quarto) e, à noite, o quarto escurece e a
  * luminária, se houver, acende.
  */
-export function RoomScene({ equipment, items, wearing, period, strength, sleeping = false, label = 'Ilustração do seu quarto' }: Props) {
+export function RoomScene({
+  equipment,
+  items,
+  wearing,
+  period,
+  strength,
+  sleeping = false,
+  books = 0,
+  label = 'Ilustração do seu quarto',
+}: Props) {
   const { colors } = useTheme()
   const [width, setWidth] = useState(0)
   const scale = width / ROOM_WIDTH
@@ -44,8 +55,8 @@ export function RoomScene({ equipment, items, wearing, period, strength, sleepin
   const equipmentKey = JSON.stringify(equipment)
   const itemsKey = items.join(',')
   const placements = useMemo(
-    () => roomLayout({ equipment: JSON.parse(equipmentKey), items: itemsKey ? itemsKey.split(',') : [] }),
-    [equipmentKey, itemsKey],
+    () => roomLayout({ equipment: JSON.parse(equipmentKey), items: itemsKey ? itemsKey.split(',') : [], books }),
+    [equipmentKey, itemsKey, books],
   )
   const lamp = night ? placements.find((placement) => placement.key === 'decor-lamp_desk') : undefined
 

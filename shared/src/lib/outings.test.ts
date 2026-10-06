@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CAREER_LABEL, careerLine, nextCareerLine } from './career'
+import { CAREER_LABEL, careerFor, careerLine, nextCareerLine } from './career'
 import { destinationLabel, outingStory } from './outings'
 
 describe('saída da noite', () => {
@@ -25,5 +25,8 @@ describe('carreira', () => {
     )
     expect(nextCareerLine({ code: 'SENIOR', salary: 15, next: null, nextLevel: null, nextSalary: null })).toBeNull()
     expect(Object.keys(CAREER_LABEL)).toHaveLength(5)
+    expect(careerFor(2).code).toBe('STUDENT')
+    expect(careerFor(5)).toEqual({ code: 'JUNIOR', level: 5, salary: 6 })
+    expect(careerFor(12).code).toBe('SENIOR')
   })
 })

@@ -1,4 +1,4 @@
-import type { CompletionResult, OpenedChest, ProofAttached, RankRef } from '../api/types'
+import type { CollectedOuting, CompletionResult, OpenedChest, ProofAttached, RankRef } from '../api/types'
 
 /**
  * Eventos de recompensa: quem conclui publica, quem mostra (o aviso pequeno e a comemoração em tela cheia)
@@ -13,3 +13,5 @@ export type RewardEvent =
   | { kind: 'rank'; from: RankRef; to: RankRef }
   /** Baú semanal aberto: vira uma comemoração em tela cheia. */
   | { kind: 'chest'; result: OpenedChest }
+  /** Presente da saída da noite pego. */
+  | { kind: 'outing'; result: CollectedOuting }

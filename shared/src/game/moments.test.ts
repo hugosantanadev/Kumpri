@@ -1,14 +1,35 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CompletionResult, RankStatus } from '../api/types'
+import type { BookTip, CompletionResult, RankStatus } from '../api/types'
 import { momentsOf } from './moments'
 
 const gold: RankStatus = { tier: 'GOLD', division: 1, xp: 1500, rankStartXp: 1500, nextRankXp: 1650 }
 
-function completion(overrides: { titles?: CompletionResult['attribute']['unlockedTitles']; promoted?: boolean }) {
+const tip: BookTip = {
+  code: 'mindset',
+  title: 'Mindset',
+  author: 'Carol S. Dweck',
+  category: 'STUDY',
+  pitch: '',
+  link: 'https://www.amazon.com.br/s?k=Mindset',
+  reason: 'WISDOM',
+  createdAt: null,
+}
+
+function completion(overrides: {
+  titles?: CompletionResult['attribute']['unlockedTitles']
+  promoted?: boolean
+  intelligence?: number
+  bookTip?: BookTip
+}) {
   return {
-    attribute: { unlockedTitles: overrides.titles ?? [] },
+    attribute: {
+      unlockedTitles: overrides.titles ?? [],
+      leveledUp: overrides.intelligence !== undefined,
+      status: { attribute: 'INTELLIGENCE', level: overrides.intelligence ?? 1 },
+    },
     xp: { gained: 10, status: gold, promoted: overrides.promoted ?? false, demoted: false, unlockedItems: [] },
+    bookTip: overrides.bookTip ?? null,
   } as unknown as CompletionResult
 }
 
@@ -22,5 +43,15 @@ describe('momentos de comemoração', () => {
     expect(momentsOf({ kind: 'completed', title: 'Ler', result: completion({}) })).toEqual([])
     expect(momentsOf({ kind: 'rank', from: gold, to: { tier: 'SILVER', division: 3 } })).toEqual([])
     expect(momentsOf({ kind: 'rank', from: { tier: 'SILVER', division: 3 }, to: gold })).toHaveLength(1)
+  })
+
+  it('promoção na carreira e dica de livro também comemoram', () => {
+    const promoted = momentsOf({ kind: 'completed', title: 'Java', result: completion({ intelligence: 3, bookTip: tip }) })
+    expect(promoted).toEqual([
+      { kind: 'career', career: 'INTERN', salary: 3 },
+      { kind: 'book', tip },
+    ])
+    // Subir de nível sem trocar de cargo não comemora
+    expect(momentsOf({ kind: 'completed', title: 'Java', result: completion({ intelligence: 4 }) })).toEqual([])
   })
 })

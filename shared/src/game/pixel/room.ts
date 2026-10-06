@@ -1,5 +1,5 @@
 import type { EquipmentTrack } from '../../api/types'
-import { EQUIPMENT_ART } from './art/equipment'
+import { EQUIPMENT_ART, readingShelf } from './art/equipment'
 import { FURNITURE } from './art/furniture'
 import { spriteSize, type Sprite } from './sprite'
 
@@ -43,6 +43,9 @@ const DECOR_SPOT: Record<string, Anchor> = {
   mug_coffee: { x: 46, bottom: 51 },
 }
 
+/** Prateleira dos livros terminados: na parede, entre o pôster e a janela. */
+const READING_SHELF_SPOT: Anchor = { x: 27, bottom: 33, layer: 'wall' }
+
 export const WINDOW_SPOT = { x: 56, y: 6 }
 export const PLAYER_SPOT = { x: 56, bottom: 66 }
 
@@ -59,6 +62,8 @@ export function roomLayout(input: {
   equipment: Record<EquipmentTrack, number>
   items: readonly string[]
   player?: Sprite
+  /** Livros terminados: viram lombadas numa prateleira entre o pôster e a janela. */
+  books?: number
 }): Placement[] {
   const placements: Placement[] = []
   const decor = new Set(input.items.filter((code) => code in DECOR_SPOT && code in FURNITURE))
@@ -118,6 +123,8 @@ export function roomLayout(input: {
   }
 
   for (const code of decor) placements.push(place(`decor-${code}`, FURNITURE[code], DECOR_SPOT[code]))
+  const shelf = readingShelf(input.books ?? 0)
+  if (shelf) placements.push(place('reading-shelf', shelf, READING_SHELF_SPOT))
   if (input.player) placements.push(place('player', input.player, PLAYER_SPOT))
 
   const order: Record<Layer, number> = { wall: 0, flat: 1, object: 2 }

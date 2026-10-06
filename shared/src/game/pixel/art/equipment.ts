@@ -409,3 +409,35 @@ export function equipmentSprite(code: string): Sprite | null {
   }
   return null
 }
+
+// ------------------------------------------------------------------ estante da leitura
+
+const SPINES = ['#b13e53', '#3b5dc9', '#38b764', '#ef7d57', '#5d275d', '#257179', '#e8a33d', '#73eff7']
+const SPINE_KEYS = 'abcdefgh'
+
+/**
+ * Prateleira de parede com uma lombada por livro terminado (até oito). Cada livro tem 2 pixels de largura, uma
+ * altura entre 5 e 7 e a cor que vem da ordem em que foi terminado.
+ */
+export function readingShelf(books: number): Sprite | null {
+  const count = Math.min(Math.max(0, Math.floor(books)), 8)
+  if (count === 0) return null
+  const heights = Array.from({ length: count }, (_, index) => 5 + ((index * 2) % 3))
+  const rows: string[] = []
+  for (let row = 0; row < 7; row++) {
+    let line = '.'
+    heights.forEach((height, index) => {
+      const top = 7 - height
+      const color = SPINE_KEYS[index % SPINE_KEYS.length]
+      line += row < top ? '...' : row === top ? 'kkk' : `k${color}${color}`
+    })
+    // A borda direita do último livro fecha a fileira
+    const last = heights[heights.length - 1]
+    rows.push(`${line}${row < 7 - last ? '.' : 'k'}.`)
+  }
+  const width = rows[0].length
+  rows.push('w'.repeat(width), 'W'.repeat(width), `.k${'.'.repeat(width - 4)}k.`)
+  const palette: Record<string, string> = { k: INK, w: WOOD, W: WOOD_DARK }
+  SPINES.forEach((color, index) => (palette[SPINE_KEYS[index]] = color))
+  return { rows, palette }
+}

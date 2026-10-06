@@ -59,6 +59,7 @@ export function RewardToast() {
           {event.kind === 'completed' && <Completed event={event} />}
           {event.kind === 'proof' && <ProofSent event={event} />}
           {event.kind === 'rank' && <RankDown event={event} />}
+          {event.kind === 'outing' && <OutingGift event={event} />}
           {event.kind === 'purchase' && (
             <>
               <Text variant="heading">Comprado: {event.title}</Text>
@@ -73,6 +74,23 @@ export function RewardToast() {
         </Pressable>
       </View>
     </Animated.View>
+  )
+}
+
+function OutingGift({ event }: { event: Extract<RewardEvent, { kind: 'outing' }> }) {
+  const { colors } = useTheme()
+  const { coins, itemGranted, outing, walletBalance } = event.result
+  return (
+    <>
+      <Text variant="heading">Presente da noite</Text>
+      <View style={styles.amounts}>
+        <Pill icon="coin" text={`+${plural(coins, 'moeda', 'moedas')}`} background={colors.coin} />
+      </View>
+      {itemGranted && outing.item && <Text variant="smallBold">{outing.item.name} foi para a sua coleção.</Text>}
+      <Text variant="small" tone="pencil">
+        Saldo: {plural(walletBalance, 'moeda', 'moedas')}.
+      </Text>
+    </>
   )
 }
 

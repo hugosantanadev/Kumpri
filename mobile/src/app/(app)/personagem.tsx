@@ -6,6 +6,7 @@ import { BUILD_LABEL, BUILD_LEVELS, buildFor } from '@shared/game/pixel/art/char
 import { BOOK, LAPTOP } from '@shared/game/pixel/art/scenery'
 import { wornCodes } from '@shared/game/pixel/items'
 import { ATTRIBUTE_LABELS, attributeColor, levelProgress, trainedBy } from '@shared/lib/attributes'
+import { careerLine, nextCareerLine } from '@shared/lib/career'
 import { SLOT_LABEL, STATE_LABEL } from '@shared/lib/collection'
 import { isMasterTitle, nextTitle, titleLabel } from '@shared/lib/titles'
 
@@ -40,6 +41,17 @@ export default function CharacterScreen() {
       {character.data && (
         <>
           <Stage character={character.data} />
+          <View style={[styles.career, { borderColor: colors.rule }]}>
+            <Text variant="smallLabel" tone="pencil">
+              CARREIRA
+            </Text>
+            <Text variant="bodyBold">{careerLine(character.data.career)}</Text>
+            <Text variant="xs" tone="pencil">
+              {nextCareerLine(character.data.career)
+                ? `Próximo: ${nextCareerLine(character.data.career)}. Estudar treina a Inteligência.`
+                : 'Topo da carreira.'}
+            </Text>
+          </View>
           <View>
             {character.data.slots.map(({ slot, item }) => (
               <View key={slot} style={[styles.slot, { borderColor: colors.rule }]}>
@@ -218,6 +230,7 @@ const styles = StyleSheet.create({
   slot: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2], borderBottomWidth: 1 },
   emptySlot: { width: 44, height: 44, borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.s },
   section: { gap: space[3] },
+  career: { gap: 2, paddingVertical: space[2], borderBottomWidth: 1 },
   titlesHead: { flexDirection: 'row', alignItems: 'center' },
   titleGroup: { gap: space[1] },
   titles: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },

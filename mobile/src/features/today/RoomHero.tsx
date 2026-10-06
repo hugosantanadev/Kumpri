@@ -10,6 +10,7 @@ import { PixelIcon } from '../../game/PixelSprite'
 import { RoomScene } from '../../game/RoomScene'
 import { useTheme } from '../../theme/ThemeProvider'
 import { radius, space } from '../../theme/tokens'
+import { useReading } from '../books/booksApi'
 import { useEquipment, useRoom } from '../store/storeApi'
 
 type Props = {
@@ -28,6 +29,7 @@ export function RoomHero({ period, greeting, dateLabel, dateShort, wearing, stat
   const { colors } = useTheme()
   const room = useRoom()
   const equipment = useEquipment()
+  const reading = useReading()
 
   return (
     <View style={styles.hero}>
@@ -81,6 +83,7 @@ export function RoomHero({ period, greeting, dateLabel, dateShort, wearing, stat
           wearing={wearing}
           strength={strength}
           sleeping={state === 'SLEEPING'}
+          books={reading.data?.shelf.length ?? 0}
           period={period}
         />
       )}

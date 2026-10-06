@@ -188,6 +188,30 @@ export type CollectedOuting = { outing: Outing; coins: number; itemGranted: bool
 
 export type BookTipReason = 'WISDOM' | 'OUTING' | 'WELCOME'
 
+/** Um livro da leitura: em andamento (com a página) ou na estante (terminado). */
+export type ReadingBook = {
+  id: string
+  title: string
+  author: string | null
+  workKey: string | null
+  coverUrl: string | null
+  totalPages: number | null
+  currentPage: number
+  status: 'READING' | 'FINISHED'
+  startedAt: string
+  finishedAt: string | null
+}
+
+export type Reading = { reading: ReadingBook[]; shelf: ReadingBook[]; tips: BookTip[] }
+
+export type ReadingBookInput = {
+  title: string
+  author: string | null
+  workKey: string | null
+  coverId: number | null
+  totalPages: number | null
+}
+
 /** Dica de livro do catálogo; `link` já vem com a tag de afiliado, quando houver. */
 export type BookTip = {
   code: string

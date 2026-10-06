@@ -101,11 +101,11 @@ function PlayerCard({ profile }: { profile: User }) {
   )
 }
 
-const SHORTCUTS: readonly { label: string; icon: IconName; href: '/conquistas' | '/quarto' | '/personagem' | '/missoes' }[] = [
+const SHORTCUTS: readonly { label: string; icon: IconName; href: '/conquistas' | '/quarto' | '/personagem' | '/livros' }[] = [
   { label: 'Personagem', icon: 'shirt', href: '/personagem' },
   { label: 'Quarto', icon: 'sofa', href: '/quarto' },
+  { label: 'Livros', icon: 'book', href: '/livros' },
   { label: 'Conquistas', icon: 'trophy', href: '/conquistas' },
-  { label: 'Missões', icon: 'pencil', href: '/missoes' },
 ]
 
 function Shortcuts() {
