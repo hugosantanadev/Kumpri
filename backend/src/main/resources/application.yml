@@ -44,6 +44,8 @@ management:
         enabled: true
 
 app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}   # só para testar o app no navegador (ex.: http://localhost:8083)
   security:
     jwt:
       secret: ${JWT_SECRET}         # obrigatório, mínimo de 32 bytes
