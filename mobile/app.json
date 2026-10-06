@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "GasmTask",
-    "slug": "gasmtask",
+    "slug": "kumpri",
     "scheme": "gasmtask",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,6 +25,9 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -70,6 +73,13 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "description": "Sua rotina vira um jogo: tarefas de verdade valem XP, moedas, elo e dias seguidos."
+    "description": "Sua rotina vira um jogo: tarefas de verdade valem XP, moedas, elo e dias seguidos.",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "fe521966-babd-4ba7-ac21-43a40cce4a6b"
+      }
+    },
+    "owner": "hvss-productions"
   }
 }
