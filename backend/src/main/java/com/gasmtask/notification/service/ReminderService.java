@@ -26,7 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ReminderService {
 
-    static final int MAX_HOURS = 48;
+    /** Uma semana: o app do celular agenda os avisos no aparelho, que tocam mesmo com o app fechado. */
+    static final int MAX_HOURS = 168;
 
     private final TaskOccurrenceRepository occurrences;
     private final UserService users;

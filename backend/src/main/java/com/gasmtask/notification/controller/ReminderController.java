@@ -27,7 +27,7 @@ public class ReminderController {
     }
 
     @GetMapping("/upcoming")
-    @Operation(summary = "Lembretes que saem nas próximas horas (até 48): tarefas, hora de dormir e de acordar")
+    @Operation(summary = "Lembretes que saem nas próximas horas (até 168, uma semana): tarefas, hora de dormir e de acordar")
     public List<UpcomingReminderResponse> upcoming(@AuthenticationPrincipal AuthenticatedUser user,
                                                    @RequestParam(defaultValue = "24") int hours) {
         return reminderService.upcoming(user.id(), hours);

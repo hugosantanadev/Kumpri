@@ -1,0 +1,84 @@
+import { useState } from 'react'
+import { router } from 'expo-router'
+
+import { asApiError, type ApiError } from '../../api/errors'
+import { useAuth } from '../../auth/context'
+import { Button } from '../../components/Button'
+import { Field, FormAlert } from '../../components/Field'
+import { Text } from '../../components/Text'
+import { AuthPanel } from '../../features/auth/AuthPanel'
+
+/** Fuso do aparelho (ex.: America/Sao_Paulo): define quando cada dia começa e termina. */
+function deviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo'
+  } catch {
+    return 'America/Sao_Paulo'
+  }
+}
+
+export default function RegisterScreen() {
+  const { register } = useAuth()
+  const [displayName, setDisplayName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<ApiError | null>(null)
+
+  async function submit() {
+    setSubmitting(true)
+    setError(null)
+    try {
+      await register({ displayName: displayName.trim(), email: email.trim(), password, timeZone: deviceTimeZone() })
+    } catch (err) {
+      setError(asApiError(err))
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <AuthPanel
+      title="Criar conta"
+      footer={
+        <Button variant="quiet" onPress={() => router.replace('/entrar')}>
+          Já tem conta? Entrar
+        </Button>
+      }
+    >
+      {error && <FormAlert>{error.message}</FormAlert>}
+      <Field
+        label="Como quer ser chamado"
+        value={displayName}
+        onChangeText={setDisplayName}
+        autoComplete="name"
+        maxLength={40}
+        error={error?.fieldErrors.displayName}
+      />
+      <Field
+        label="E-mail"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        error={error?.fieldErrors.email}
+      />
+      <Field
+        label="Senha"
+        hint="Pelo menos 8 caracteres."
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoComplete="new-password"
+        textContentType="newPassword"
+        error={error?.fieldErrors.password}
+      />
+      <Text variant="xs" tone="pencil">
+        Ao criar a conta, você concorda com os Termos de uso e a Política de privacidade do GasmTask.
+      </Text>
+      <Button block disabled={submitting || displayName.trim().length < 2 || !email || password.length < 8} onPress={() => void submit()}>
+        {submitting ? 'Criando…' : 'Criar conta'}
+      </Button>
+    </AuthPanel>
+  )
+}
