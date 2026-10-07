@@ -6,7 +6,7 @@ import { getItem, setItem } from '../lib/storage'
  * O último elo que a pessoa viu, por usuário e por aparelho: assim o app avisa uma vez quando o elo mudou fora de
  * uma conclusão (ex.: caiu na virada do dia por obrigatórias perdidas).
  */
-const key = (userId: string) => `gasmtask-rank-${userId}`
+const key = (userId: string) => `kumpri-rank-${userId}`
 
 export async function readSeenRank(userId: string): Promise<RankRef | null> {
   const saved = await getItem(key(userId))

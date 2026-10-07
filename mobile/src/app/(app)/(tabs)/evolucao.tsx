@@ -12,8 +12,9 @@ import {
   TrainingSection,
   WeekSummarySection,
 } from '../../../features/stats/StatsSections'
+import { RecentPhotos } from '../../../features/proofs/RecentPhotos'
 
-/** Evolução: a semana, cada missão (academia, estudos…), o treino dos atributos e os totais. */
+/** Evolução: as últimas fotos, a semana, cada missão (academia, estudos…), o treino dos atributos e os totais. */
 export default function EvolutionScreen() {
   const user = useCurrentUser()
   const queryClient = useQueryClient()
@@ -25,8 +26,9 @@ export default function EvolutionScreen() {
     <Screen
       tabs
       title="Evolução"
-      onRefresh={() => Promise.all(['stats', 'character'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))}
+      onRefresh={() => Promise.all(['stats', 'character', 'proofs'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))}
     >
+      <RecentPhotos />
       <WeekSummarySection currentWeek={currentWeek} firstWeek={firstWeek} />
       <MissionEvolutionSection />
       <TrainingSection />

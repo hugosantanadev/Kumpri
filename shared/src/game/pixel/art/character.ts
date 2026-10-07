@@ -3,7 +3,7 @@ import { stack, type Palette, type Sprite } from '../sprite'
 
 /*
  * Personagem em 16 × 20: cabeça grande (estilo chibi), corpo curto. Cada roupa é uma camada do mesmo tamanho
- * que cobre só os pixels dela. A arte é original do GasmTask; a paleta segue a Sweetie 16.
+ * que cobre só os pixels dela. A arte é original do Kumpri; a paleta segue a Sweetie 16.
  */
 
 export const CHARACTER_WIDTH = 16

@@ -1,13 +1,13 @@
-# Como publicar o GasmTask
+# Como publicar o Kumpri
 
-O GasmTask tem três partes, e cada uma vai para um lugar:
+O Kumpri tem três partes, e cada uma vai para um lugar:
 
 | Parte | Pasta | Onde roda |
 |---|---|---|
 | API (Spring Boot) + site de divulgação | `backend/` + `site/` + `shared/` | Uma imagem Docker só, num serviço de contêiner (recomendado: Railway), com PostgreSQL |
 | App do celular (React Native + Expo) | `mobile/` + `shared/` | Montado na nuvem pelo EAS (Expo) e enviado para a Google Play e a App Store |
 
-O site (início, `/privacidade`, `/termos` e `/excluir-conta`) vai dentro da mesma imagem da API: um endereço só, por exemplo `https://gasmtask.up.railway.app`, serve as duas coisas. É esse endereço que o app usa para a API e para abrir a privacidade e os termos.
+O site (início, `/privacidade`, `/termos` e `/excluir-conta`) vai dentro da mesma imagem da API: um endereço só, por exemplo `https://kumpri.up.railway.app`, serve as duas coisas. É esse endereço que o app usa para a API e para abrir a privacidade e os termos.
 
 Nenhum passo precisa de Docker no seu computador nem de Mac: o Railway monta a imagem do servidor e o EAS monta o app (inclusive o de iPhone).
 
@@ -98,7 +98,7 @@ Para atualizar o servidor depois, rode `railway up --service app` de novo. O `ra
 
 5. Leia o QR code com a câmera (iPhone) ou com o Expo Go (Android). Celular e computador precisam estar na mesma rede Wi-Fi; se o Windows perguntar, libere o Node e o Java no firewall.
 
-O app usa o IP do computador na rede e a porta da API. Com o perfil `dev` do backend, entre com **demo@gasmtask.app** / **demo1234**.
+O app usa o IP do computador na rede e a porta da API. Com o perfil `dev` do backend, entre com **demo@kumpri.app** / **demo1234**.
 
 ### Um APK de verdade, apontando para o servidor publicado
 
@@ -135,7 +135,7 @@ O app usa o IP do computador na rede e a porta da API. Com o perfil `dev` do bac
 ## Parte 3. Publicar na Google Play
 
 1. **Conta de desenvolvedor:** [Google Play Console](https://play.google.com/console), taxa única de US$ 25, com verificação de identidade.
-2. **Criar o app** no Play Console: nome GasmTask, idioma português (Brasil), app, grátis.
+2. **Criar o app** no Play Console: nome Kumpri, idioma português (Brasil), app, grátis.
 3. **Montar o pacote de produção** (formato AAB, o que a loja pede):
 
    ```bash
@@ -163,7 +163,7 @@ O app usa o IP do computador na rede e a porta da API. Com o perfil `dev` do bac
    eas submit --platform ios
    ```
 
-   O `eas submit` cria o app no App Store Connect (bundle `app.gasmtask`) e envia a versão para o **TestFlight**, onde você testa no próprio iPhone.
+   O `eas submit` cria o app no App Store Connect (bundle `app.kumpri`) e envia a versão para o **TestFlight**, onde você testa no próprio iPhone.
 3. **No App Store Connect:** capturas de tela (iPhone 6,7"), descrição, palavras-chave, URL da política de privacidade (`https://SEU-DOMINIO/privacidade`), a seção **Privacidade do app** (as mesmas respostas da Google Play), classificação etária e a conta de revisão (e-mail e senha).
 4. Envie para a revisão. A Apple exige que a conta possa ser excluída de dentro do app: já está em Perfil → Conta → Excluir conta.
 

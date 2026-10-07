@@ -8,7 +8,6 @@ import { plural } from '@shared/lib/days'
 
 import { asApiError } from '../../api/errors'
 import { Button } from '../../components/Button'
-import { PixelBox } from '../../components/PixelBox'
 import { Text } from '../../components/Text'
 import { PixelSprite } from '../../game/PixelSprite'
 import { useReducedMotion } from '../../lib/useReducedMotion'
@@ -16,9 +15,8 @@ import { useTheme } from '../../theme/ThemeProvider'
 import { space } from '../../theme/tokens'
 import { useOpenChest } from './chestApi'
 
-/** O baú da semana passada, esperando ser aberto. Ele balança de vez em quando até a pessoa abrir. */
+/** O baú da semana passada, numa linha do bloco "Para pegar". Ele balança de vez em quando até a pessoa abrir. */
 export function ChestCard({ chest }: { chest: Chest }) {
-  const { colors } = useTheme()
   const open = useOpenChest()
   const reduced = useReducedMotion()
   const [wiggle] = useState(() => new Animated.Value(0))
@@ -36,30 +34,32 @@ export function ChestCard({ chest }: { chest: Chest }) {
   }, [reduced, wiggle])
 
   return (
-    <PixelBox shadow="step" rounded="l" background={colors.coinSoft} contentStyle={styles.card}>
-      <Animated.View
-        style={{ transform: [{ rotate: wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-7deg', '7deg'] }) }] }}
-      >
-        <PixelSprite sprite={chestSprite(chestLook(chest.tier))} scale={5} />
-      </Animated.View>
-      <View style={styles.text}>
-        <Text variant="xsBold" tone="pencil">
-          RECOMPENSA DA SEMANA
-        </Text>
-        <Text variant="title">{CHEST_LABEL[chest.tier]}</Text>
-        <Text variant="small">
-          {plural(chest.fulfilledDays, 'dia cumprido', 'dias cumpridos')} na semana passada. Dentro: {contents.join(', ')}.
-        </Text>
-        {open.error && (
-          <Text variant="smallBold" tone="danger" accessibilityRole="alert">
-            {asApiError(open.error).message}
+    <View style={styles.wrap}>
+      <View style={styles.card}>
+        <Animated.View
+          style={[
+            styles.sprite,
+            { transform: [{ rotate: wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-7deg', '7deg'] }) }] },
+          ]}
+        >
+          <PixelSprite sprite={chestSprite(chestLook(chest.tier))} scale={3} />
+        </Animated.View>
+        <View style={styles.text}>
+          <Text variant="bodyBold">{CHEST_LABEL[chest.tier]}</Text>
+          <Text variant="small" tone="pencil">
+            {plural(chest.fulfilledDays, 'dia cumprido', 'dias cumpridos')} na semana passada. Dentro: {contents.join(', ')}.
           </Text>
-        )}
-        <Button small onPress={() => open.mutate(chest)} disabled={open.isPending} style={styles.button}>
-          {open.isPending ? 'Abrindo…' : 'Abrir o baú'}
+        </View>
+        <Button small onPress={() => open.mutate(chest)} disabled={open.isPending} label="Abrir o baú da semana">
+          {open.isPending ? 'Abrindo…' : 'Abrir'}
         </Button>
       </View>
-    </PixelBox>
+      {open.error && (
+        <Text variant="smallBold" tone="danger" accessibilityRole="alert">
+          {asApiError(open.error).message}
+        </Text>
+      )}
+    </View>
   )
 }
 
@@ -105,9 +105,10 @@ export function ChestProgress({ summary }: { summary: WeekSummary }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: space[4], padding: space[4] },
+  wrap: { gap: space[2] },
+  card: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  sprite: { width: 40, alignItems: 'center' },
   text: { flex: 1, gap: space[1] },
-  button: { marginTop: space[2] },
   progress: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderWidth: 2, borderRadius: 4 },
   pips: { flexDirection: 'row', gap: 3, marginTop: space[1] },
   pip: { flex: 1, height: 10, borderWidth: 2 },

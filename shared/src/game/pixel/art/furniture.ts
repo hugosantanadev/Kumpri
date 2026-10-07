@@ -2,7 +2,7 @@ import type { Sprite } from '../sprite'
 
 /*
  * Móveis e decorações da loja, desenhados para o quarto. Cada um tem o próprio tamanho; o quarto decide onde
- * fica. Arte original do GasmTask.
+ * fica. Arte original do Kumpri.
  */
 
 const INK = '#1a1c2c'

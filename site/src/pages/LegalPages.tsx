@@ -31,7 +31,7 @@ export function PrivacyPage() {
   return (
     <Article title="Política de privacidade">
       <p>
-        Esta política explica quais dados o app GasmTask guarda, para quê, com quem eles passam e como você controla
+        Esta política explica quais dados o app Kumpri guarda, para quê, com quem eles passam e como você controla
         tudo isso, de acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018). Em resumo:{' '}
         <strong>não vendemos dados, não temos anúncios e você pode baixar ou apagar tudo pelo próprio app.</strong>
       </p>
@@ -88,7 +88,7 @@ export function PrivacyPage() {
         </li>
         <li>
           <strong>Links de livros:</strong> as dicas abrem a busca de uma loja (como a Amazon). Alguns links podem ter
-          um código de afiliado: se você comprar, o GasmTask pode receber uma comissão, sem custo extra para você. O
+          um código de afiliado: se você comprar, o Kumpri pode receber uma comissão, sem custo extra para você. O
           que acontece na loja segue a política dela.
         </li>
         <li>Autoridades, só quando a lei obrigar.</li>
@@ -116,7 +116,7 @@ export function PrivacyPage() {
       </p>
 
       <h2>Crianças</h2>
-      <p>O GasmTask não é destinado a menores de 13 anos.</p>
+      <p>O Kumpri não é destinado a menores de 13 anos.</p>
 
       <h2>Mudanças nesta política</h2>
       <p>
@@ -130,11 +130,11 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <Article title="Termos de uso">
-      <p>Ao criar uma conta no GasmTask, você concorda com estes termos.</p>
+      <p>Ao criar uma conta no Kumpri, você concorda com estes termos.</p>
 
       <h2>O serviço</h2>
       <p>
-        O GasmTask é um app de produtividade com elementos de jogo: você planeja tarefas, conclui e ganha recompensas
+        O Kumpri é um app de produtividade com elementos de jogo: você planeja tarefas, conclui e ganha recompensas
         dentro do app. Podemos melhorar, mudar ou encerrar funções, sempre buscando avisar com antecedência quando a
         mudança for grande.
       </p>
@@ -161,7 +161,7 @@ export function TermsPage() {
 
       <h2>Planos</h2>
       <p>
-        Hoje o GasmTask é gratuito. Se um plano pago for lançado, as condições (preço, período de teste e
+        Hoje o Kumpri é gratuito. Se um plano pago for lançado, as condições (preço, período de teste e
         cancelamento) serão mostradas antes de qualquer cobrança, que será feita pela loja de aplicativos.
       </p>
 
@@ -173,7 +173,7 @@ export function TermsPage() {
 
       <h2>Responsabilidade</h2>
       <p>
-        O GasmTask ajuda a organizar a rotina, mas não substitui orientação médica, de treino ou profissional.
+        O Kumpri ajuda a organizar a rotina, mas não substitui orientação médica, de treino ou profissional.
         Fazemos o possível para o serviço funcionar sempre, mas ele pode ficar fora do ar por manutenção ou falhas.
       </p>
 
@@ -194,13 +194,13 @@ export function DeleteAccountPage() {
   return (
     <Article title="Como excluir sua conta">
       <p>
-        Você pode excluir a sua conta do <strong>GasmTask</strong> a qualquer momento. A exclusão é definitiva e apaga
+        Você pode excluir a sua conta do <strong>Kumpri</strong> a qualquer momento. A exclusão é definitiva e apaga
         todos os dados da conta.
       </p>
 
       <h2>Pelo app (o jeito mais rápido)</h2>
       <ol>
-        <li>Abra o GasmTask e entre na sua conta.</li>
+        <li>Abra o Kumpri e entre na sua conta.</li>
         <li>
           Toque na aba <strong>Perfil</strong> e desça até <strong>Conta</strong>.
         </li>

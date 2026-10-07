@@ -106,7 +106,7 @@ export function LandingPage() {
           items={DEMO_DECOR}
           wearing={['headphones_basic', 'hoodie_purple']}
           period="SUNSET"
-          label="Um quarto montado no GasmTask, com computador, estante e um gato"
+          label="Um quarto montado no Kumpri, com computador, estante e um gato"
         />
       </section>
 
@@ -135,7 +135,7 @@ function HeroScene() {
   const chest = useMemo(() => chestSprite('GOLD'), [])
   return (
     <div className={styles.sceneFrame}>
-      <PixelScene width={96} height={48} className={styles.scene} label="O mascote do GasmTask ao lado de um baú de ouro">
+      <PixelScene width={96} height={48} className={styles.scene} label="O mascote do Kumpri ao lado de um baú de ouro">
         <rect width={96} height={18} fill="#73d6ff" />
         <rect y={18} width={96} height={14} fill="#9fe6ff" />
         <rect y={32} width={96} height={8} fill="#cdf5ff" />

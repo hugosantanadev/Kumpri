@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 
 import { apiRequest } from '../../api/client'
-import type { CompletionResult, Occurrence, ProofAttached, Spices, Today } from '@shared/api/types'
+import type { CompletionResult, HabitCheck, Occurrence, ProofAttached, Spices, Today } from '@shared/api/types'
 import { useCurrentUser } from '../../auth/context'
 import { writeSeenRank } from '../../game/rankMemory'
 import { publishReward } from '../../game/rewardFeedback'
@@ -32,6 +32,7 @@ export function useRefreshPlan() {
     void queryClient.invalidateQueries({ queryKey: ['reminders'] })
     void queryClient.invalidateQueries({ queryKey: ['rank'] })
     void queryClient.invalidateQueries({ queryKey: ['streak'] })
+    void queryClient.invalidateQueries({ queryKey: ['proofs'] })
   }
 }
 
@@ -43,6 +44,30 @@ export function useDrinkCoffee() {
     onSuccess: (spices) => {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined)
       queryClient.setQueryData<Today>(todayKey, (today) => (today ? { ...today, spices } : today))
+    },
+  })
+}
+
+/** "Fiz": marca um hábito do dia (sem celular, água, versículo…). */
+export function useCheckHabit() {
+  const refresh = useRefreshPlan()
+  return useMutation({
+    mutationFn: (code: string) => apiRequest<HabitCheck>(`/challenges/${code}/check`, { method: 'POST' }),
+    onSuccess: () => {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined)
+      refresh()
+    },
+  })
+}
+
+/** "Sortear minha semana": as metas que faltam vão para dias livres sorteados até domingo. */
+export function useShuffleGoals() {
+  const refresh = useRefreshPlan()
+  return useMutation({
+    mutationFn: () => apiRequest<Occurrence[]>('/weeks/current/goals/shuffle', { method: 'POST' }),
+    onSuccess: () => {
+      void Haptics.selectionAsync().catch(() => undefined)
+      refresh()
     },
   })
 }

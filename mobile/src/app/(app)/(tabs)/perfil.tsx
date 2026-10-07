@@ -195,7 +195,7 @@ function InviteSection() {
   const { code, invited, fulfilled, pets } = referrals.data
   const share = () =>
     void Share.share({
-      message: `Estou usando o GasmTask para cumprir minhas tarefas e evoluir meu personagem. Entra com o meu código ${code} e me ajuda a ganhar um pet! ${SITE_URL}`,
+      message: `Estou usando o Kumpri para cumprir minhas tarefas e evoluir meu personagem. Entra com o meu código ${code} e me ajuda a ganhar um pet! ${SITE_URL}`,
     })
   return (
     <View style={styles.form}>
@@ -366,7 +366,7 @@ function AccountSection({ profile }: { profile: User }) {
         Sair da conta
       </Button>
       <Text variant="small" tone="pencil">
-        Baixe tudo o que o GasmTask guarda sobre você: missões, histórico, moedas e coleção.
+        Baixe tudo o que o Kumpri guarda sobre você: missões, histórico, moedas e coleção.
       </Text>
       {exportData.error && <FormAlert>{asApiError(exportData.error).message}</FormAlert>}
       <Button variant="secondary" block disabled={exportData.isPending} onPress={() => exportData.mutate()}>
@@ -384,7 +384,7 @@ function AccountSection({ profile }: { profile: User }) {
         </Button>
       </View>
       <Text variant="xs" tone="pencil" center style={{ color: colors.pencil }}>
-        GasmTask
+        Kumpri
       </Text>
       <Sheet open={deleting} title="Excluir sua conta?" onClose={() => setDeleting(false)}>
         <DeleteAccountForm onCancel={() => setDeleting(false)} />

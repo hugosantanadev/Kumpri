@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
+import { useQueryClient } from '@tanstack/react-query'
 
-import type { Ranking, RankingMetric } from '@shared/api/types'
-import { formatShortDate, plural } from '@shared/lib/days'
+import type { Ranking, RankingMetric, Streak } from '@shared/api/types'
+import { safeTimeZone } from '@shared/lib/datetime'
+import { formatShortDate, plural, todayIso, weekStartOf } from '@shared/lib/days'
 import { rankProgress } from '@shared/lib/rank'
 import { isMasterTitle, titleLabel } from '@shared/lib/titles'
 
+import { useCurrentUser } from '../../../auth/context'
 import { Button } from '../../../components/Button'
 import { Empty, ErrorBox, Loading } from '../../../components/Feedback'
 import { Icon } from '../../../components/Icon'
@@ -14,9 +17,14 @@ import { PixelBox } from '../../../components/PixelBox'
 import { ProgressBar } from '../../../components/ProgressBar'
 import { RankBadge } from '../../../components/RankBadge'
 import { Screen } from '../../../components/Screen'
+import { Section } from '../../../components/Section'
 import { Text } from '../../../components/Text'
 import { ToggleGroup } from '../../../components/ToggleGroup'
+import { ChestProgress } from '../../../features/chest/ChestCard'
 import { useMyRank, useRanking } from '../../../features/ranking/rankingApi'
+import { useWeekSummary } from '../../../features/stats/statsApi'
+import { useStreak } from '../../../features/store/storeApi'
+import { PixelIcon } from '../../../game/PixelSprite'
 import { useTheme } from '../../../theme/ThemeProvider'
 import { radius, space } from '../../../theme/tokens'
 
@@ -40,9 +48,10 @@ function valueOf(metric: RankingMetric, value: number): string {
   return plural(value, one, many)
 }
 
-/** Ranking: seu elo no topo e a lista da semana pela métrica escolhida. */
+/** Ranking: seu elo, sua sequência com o baú da semana e, embaixo, a lista pela métrica escolhida. */
 export default function RankingScreen() {
   const { colors } = useTheme()
+  const queryClient = useQueryClient()
   const [metric, setMetric] = useState<RankingMetric>('XP')
   const ranking = useRanking(metric)
   const first = ranking.data?.pages[0]
@@ -50,67 +59,126 @@ export default function RankingScreen() {
   const stale = ranking.isPlaceholderData
 
   return (
-    <Screen tabs title="Ranking" onRefresh={() => ranking.refetch()}>
+    <Screen
+      tabs
+      title="Ranking"
+      onRefresh={() =>
+        Promise.all(['ranking', 'rank', 'streak', 'stats'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))
+      }
+    >
       <MyRank />
-      <ToggleGroup label="Ordenar por" value={metric} options={METRICS} onChange={setMetric} />
-      {first && (
-        <Text variant="small" tone="pencil">
-          {first.metric === 'XP'
-            ? 'Pelo XP: sobe com as tarefas, desce com as obrigatórias perdidas.'
-            : `Semana de ${formatShortDate(first.from)} a ${formatShortDate(first.to)}.`}
-        </Text>
-      )}
-      {ranking.isPending && <Loading label="Carregando o ranking…" />}
-      {ranking.isError && <ErrorBox error={ranking.error} onRetry={() => void ranking.refetch()} />}
+      <StreakSection />
+      <Section title="Classificação">
+        <ToggleGroup label="Ordenar por" value={metric} options={METRICS} onChange={setMetric} />
+        {first && (
+          <Text variant="small" tone="pencil">
+            {first.metric === 'XP'
+              ? 'Pelo XP: sobe com as tarefas, desce com as obrigatórias perdidas.'
+              : `Semana de ${formatShortDate(first.from)} a ${formatShortDate(first.to)}.`}
+          </Text>
+        )}
+        {ranking.isPending && <Loading label="Carregando o ranking…" />}
+        {ranking.isError && <ErrorBox error={ranking.error} onRetry={() => void ranking.refetch()} />}
 
-      {first && (
-        <View style={[styles.body, stale && styles.stale]}>
-          <MyPosition ranking={first} />
-          {entries.length === 0 ? (
-            <Empty title="Ninguém pontuou nesta semana ainda" />
-          ) : (
-            <View style={styles.list}>
-              {entries.map((entry) => (
-                <View
-                  key={`${entry.position}-${entry.displayName}-${entry.you}`}
-                  style={[
-                    styles.row,
-                    {
-                      borderColor: entry.you ? colors.line : colors.rule,
-                      backgroundColor: entry.you ? colors.penSoft : colors.paperRaised,
-                    },
-                  ]}
-                >
-                  <Text variant="label" style={styles.position} color={entry.position <= 3 ? colors.coinShade : colors.pencil}>
-                    {entry.position}
-                  </Text>
-                  <View style={styles.who}>
-                    <Text variant="bodyBold" numberOfLines={1}>
-                      {entry.displayName}
-                      {entry.you ? ' (você)' : ''}
+        {first && (
+          <View style={[styles.body, stale && styles.stale]}>
+            <MyPosition ranking={first} />
+            {entries.length === 0 ? (
+              <Empty title="Ninguém pontuou nesta semana ainda" />
+            ) : (
+              <View style={styles.list}>
+                {entries.map((entry) => (
+                  <View
+                    key={`${entry.position}-${entry.displayName}-${entry.you}`}
+                    style={[
+                      styles.row,
+                      {
+                        borderColor: entry.you ? colors.line : colors.rule,
+                        backgroundColor: entry.you ? colors.penSoft : colors.paperRaised,
+                      },
+                    ]}
+                  >
+                    <Text variant="label" style={styles.position} color={entry.position <= 3 ? colors.coinShade : colors.pencil}>
+                      {entry.position}
                     </Text>
-                    <View style={styles.meta}>
-                      <RankBadge rank={entry.rank} size="s" />
-                      {entry.title && (
-                        <Text variant="xsBold" color={isMasterTitle(entry.title) ? colors.coinShade : colors.pencil} numberOfLines={1}>
-                          {titleLabel(entry.title)}
-                        </Text>
-                      )}
+                    <View style={styles.who}>
+                      <Text variant="bodyBold" numberOfLines={1}>
+                        {entry.displayName}
+                        {entry.you ? ' (você)' : ''}
+                      </Text>
+                      <View style={styles.meta}>
+                        <RankBadge rank={entry.rank} size="s" />
+                        {entry.title && (
+                          <Text variant="xsBold" color={isMasterTitle(entry.title) ? colors.coinShade : colors.pencil} numberOfLines={1}>
+                            {titleLabel(entry.title)}
+                          </Text>
+                        )}
+                      </View>
                     </View>
+                    <Text variant="smallBold">{valueOf(first.metric, entry.value)}</Text>
                   </View>
-                  <Text variant="smallBold">{valueOf(first.metric, entry.value)}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-          {ranking.hasNextPage && (
-            <Button variant="secondary" disabled={ranking.isFetchingNextPage} onPress={() => void ranking.fetchNextPage()}>
-              {ranking.isFetchingNextPage ? 'Carregando…' : 'Ver mais'}
-            </Button>
-          )}
-        </View>
-      )}
+                ))}
+              </View>
+            )}
+            {ranking.hasNextPage && (
+              <Button variant="secondary" disabled={ranking.isFetchingNextPage} onPress={() => void ranking.fetchNextPage()}>
+                {ranking.isFetchingNextPage ? 'Carregando…' : 'Ver mais'}
+              </Button>
+            )}
+          </View>
+        )}
+      </Section>
     </Screen>
+  )
+}
+
+const STREAK_TODAY: Record<Streak['todayStatus'], string> = {
+  FULFILLED: 'Hoje já conta para a sequência.',
+  PENDING: 'Cumpra as obrigatórias de hoje para manter a sequência.',
+  REST: 'Hoje é dia de descanso: a sequência não corre risco.',
+}
+
+/** Sequência (dias seguidos cumprindo as obrigatórias), o recorde, os protetores e o baú desta semana. */
+function StreakSection() {
+  const user = useCurrentUser()
+  const streak = useStreak()
+  const summary = useWeekSummary(weekStartOf(todayIso(safeTimeZone(user.timeZone))))
+  if (!streak.data) return null
+  const { current, longest, freezes, maxFreezes, todayStatus } = streak.data
+
+  return (
+    <Section title="Sequência" action={{ label: 'Protetores', onPress: () => router.push('/loja') }}>
+      <View style={styles.streak}>
+        <View
+          style={styles.streakCell}
+          accessible
+          accessibilityLabel={`${plural(current, 'dia', 'dias')} de sequência, recorde de ${plural(longest, 'dia', 'dias')}`}
+        >
+          <PixelIcon name="flame" size={28} />
+          <View>
+            <Text variant="title">{current}</Text>
+            <Text variant="xs" tone="pencil">
+              {current === 1 ? 'dia seguido' : 'dias seguidos'} · recorde {longest}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.streakCell} accessible accessibilityLabel={`${freezes} de ${maxFreezes} protetores`}>
+          <PixelIcon name="shield" size={24} />
+          <View>
+            <Text variant="label">
+              {freezes}/{maxFreezes}
+            </Text>
+            <Text variant="xs" tone="pencil">
+              {freezes === 1 ? 'protetor' : 'protetores'}
+            </Text>
+          </View>
+        </View>
+      </View>
+      <Text variant="small" tone={todayStatus === 'FULFILLED' ? 'doneStrong' : 'pencil'}>
+        {STREAK_TODAY[todayStatus]}
+      </Text>
+      {summary.data && <ChestProgress summary={summary.data} />}
+    </Section>
   )
 }
 
@@ -181,4 +249,6 @@ const styles = StyleSheet.create({
   me: { gap: space[1] },
   myRank: { gap: space[2], padding: space[3] },
   myRankTop: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  streak: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
+  streakCell: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
 })

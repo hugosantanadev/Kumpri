@@ -10,7 +10,7 @@ export function Wordmark({ size = 'medium' }: { size?: 'medium' | 'large' }) {
       <span className={styles.mark} aria-hidden="true">
         <PixelSprite sprite={MASCOT} className={styles.mascot} />
       </span>
-      GasmTask
+      Kumpri
     </span>
   )
 }

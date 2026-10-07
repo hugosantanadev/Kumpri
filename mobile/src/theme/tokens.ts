@@ -1,5 +1,5 @@
 /*
- * Tokens visuais do GasmTask: um joguinho de pixel art. Paleta inspirada na Sweetie 16, com cor viva só nos
+ * Tokens visuais do Kumpri: um joguinho de pixel art. Paleta inspirada na Sweetie 16, com cor viva só nos
  * destaques (moeda, sequência, feito, XP e ação principal), contorno quase preto e sombras em degrau.
  * O claro e o escuro têm as mesmas chaves: as telas pedem a cor pelo papel, nunca pelo valor.
  */

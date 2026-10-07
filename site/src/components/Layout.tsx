@@ -21,7 +21,7 @@ export function Layout() {
         Pular para o conteúdo
       </a>
       <header className={styles.top}>
-        <Link to="/" className={styles.home} aria-label="GasmTask, página inicial">
+        <Link to="/" className={styles.home} aria-label="Kumpri, página inicial">
           <Wordmark />
         </Link>
         {pathname !== '/' && <StoreButtons compact />}
@@ -37,7 +37,7 @@ export function Layout() {
           <Link to="/excluir-conta">Excluir conta</Link>
           {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>Contato</a>}
         </nav>
-        <p className={styles.note}>Arte e personagens originais do GasmTask.</p>
+        <p className={styles.note}>Arte e personagens originais do Kumpri.</p>
       </footer>
     </div>
   )

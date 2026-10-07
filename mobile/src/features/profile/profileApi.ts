@@ -48,7 +48,7 @@ export function useExportData() {
   return useMutation({
     mutationFn: async () => {
       const json = await apiRequest<string>('/me/export', { responseType: 'text' })
-      const name = `gasmtask-dados-${new Date().toISOString().slice(0, 10)}.json`
+      const name = `kumpri-dados-${new Date().toISOString().slice(0, 10)}.json`
       if (Platform.OS === 'web') {
         const link = globalThis.document.createElement('a')
         link.href = `data:application/json;charset=utf-8,${encodeURIComponent(json)}`
@@ -60,7 +60,7 @@ export function useExportData() {
       if (file.exists) file.delete()
       file.create()
       file.write(json)
-      await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Seus dados do GasmTask' })
+      await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Seus dados do Kumpri' })
     },
   })
 }

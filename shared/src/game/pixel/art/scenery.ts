@@ -1,7 +1,7 @@
 import type { Period } from '../../../api/types'
 import { recolor, stack, type Palette, type Sprite } from '../sprite'
 
-/* Cenário, baús, ícones do placar e objetos que o personagem segura. Arte original do GasmTask. */
+/* Cenário, baús, ícones do placar e objetos que o personagem segura. Arte original do Kumpri. */
 
 const INK = '#1a1c2c'
 const WHITE = '#f4f4f4'

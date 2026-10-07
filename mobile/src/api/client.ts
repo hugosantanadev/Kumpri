@@ -13,7 +13,7 @@ import { ApiError, messageFor } from './errors'
  */
 
 const BASE_URL = `${API_URL}/api/v1`
-const REFRESH_KEY = 'gasmtask-refresh-token'
+const REFRESH_KEY = 'kumpri-refresh-token'
 export const CLIENT_HEADERS = { 'X-Client': 'mobile' }
 
 type SessionListener = (session: AuthResponse | null) => void

@@ -15,7 +15,7 @@ type ThemeValue = {
   setPreference: (preference: ThemePreference) => void
 }
 
-const KEY = 'gasmtask-theme'
+const KEY = 'kumpri-theme'
 const ThemeContext = createContext<ThemeValue | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

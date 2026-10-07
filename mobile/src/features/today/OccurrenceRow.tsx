@@ -15,10 +15,11 @@ const STATUS_LABEL: Record<OccurrenceStatus, string> = {
   MISSED: 'perdida',
 }
 
-type Props = { occurrence: Occurrence; next?: boolean; onSelect: (occurrence: Occurrence) => void }
+/** `compact`: linha curta e riscada, para o bloco "Feitas" do caderno. */
+type Props = { occurrence: Occurrence; next?: boolean; compact?: boolean; onSelect: (occurrence: Occurrence) => void }
 
 /** Uma linha da agenda: horário na margem, fita da categoria e o estado no quadradinho à direita. */
-export function OccurrenceRow({ occurrence, next = false, onSelect }: Props) {
+export function OccurrenceRow({ occurrence, next = false, compact = false, onSelect }: Props) {
   const { colors } = useTheme()
   const time = formatTime(occurrence.plannedTime)
   const done = occurrence.status === 'COMPLETED'
@@ -40,6 +41,7 @@ export function OccurrenceRow({ occurrence, next = false, onSelect }: Props) {
         accessibilityLabel={`${occurrence.title}, ${categoryLabel(occurrence.category)}${time ? `, ${time}` : ''}, ${STATUS_LABEL[occurrence.status]}`}
         style={({ pressed }) => [
           styles.card,
+          compact && styles.compact,
           {
             borderLeftColor: categoryColor(occurrence.category),
             backgroundColor: pressed ? colors.paperSunk : next ? colors.penSoft : 'transparent',
@@ -49,14 +51,14 @@ export function OccurrenceRow({ occurrence, next = false, onSelect }: Props) {
         <View style={styles.text}>
           <Text
             variant="bodyBold"
-            tone={missed ? 'pencil' : 'ink'}
-            style={missed && { textDecorationLine: 'line-through' }}
+            tone={missed || compact ? 'pencil' : 'ink'}
+            style={(missed || compact) && { textDecorationLine: 'line-through' }}
             numberOfLines={2}
           >
             {occurrence.title}
             {occurrence.optionName ? ` · ${occurrence.optionName}` : ''}
           </Text>
-          <View style={styles.meta}>
+          {!compact && <View style={styles.meta}>
             <Text variant="xs" tone="pencil">
               {categoryLabel(occurrence.category)}
             </Text>
@@ -70,7 +72,7 @@ export function OccurrenceRow({ occurrence, next = false, onSelect }: Props) {
                 próxima
               </Text>
             )}
-          </View>
+          </View>}
         </View>
         <View
           style={[
@@ -104,6 +106,7 @@ const styles = StyleSheet.create({
     paddingRight: space[3],
     borderLeftWidth: 6,
   },
+  compact: { paddingVertical: space[2] },
   text: { flex: 1, gap: 2 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[1] },
   tag: { borderWidth: 1, borderRadius: radius.s, paddingHorizontal: 4, overflow: 'hidden' },

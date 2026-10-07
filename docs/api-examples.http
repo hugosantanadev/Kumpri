@@ -1,4 +1,4 @@
-# Exemplos de requisição da API do GasmTask.
+# Exemplos de requisição da API do Kumpri.
 # Feito para o HTTP Client do IntelliJ: clique no ▶ ao lado de cada requisição, na ordem.
 # O cliente guarda o cookie gt_refresh sozinho, como o navegador.
 # No VS Code (extensão REST Client), troque {{accessToken}} por {{login.response.body.$.accessToken}}.
@@ -136,17 +136,25 @@ Authorization: Bearer {{accessToken}}
 ### Concluir com foto (multipart, campo "proof"; coloque uma foto.jpg ao lado deste arquivo)
 POST {{host}}/api/v1/occurrences/{{occurrenceId}}/complete
 Authorization: Bearer {{accessToken}}
-Content-Type: multipart/form-data; boundary=gasmtask
+Content-Type: multipart/form-data; boundary=kumpri
 
---gasmtask
+--kumpri
 Content-Disposition: form-data; name="proof"; filename="foto.jpg"
 Content-Type: image/jpeg
 
 < ./foto.jpg
---gasmtask--
+--kumpri--
 
 ### Ver a foto da prova
 GET {{host}}/api/v1/occurrences/{{occurrenceId}}/proof
+Authorization: Bearer {{accessToken}}
+
+### Diário de fotos: as tarefas com foto, da mais nova para a mais antiga
+GET {{host}}/api/v1/occurrences/proofs?page=0&size=12
+Authorization: Bearer {{accessToken}}
+
+### Sortear minha semana: põe as vezes que faltam de cada meta em dias livres até domingo
+POST {{host}}/api/v1/weeks/current/goals/shuffle
 Authorization: Bearer {{accessToken}}
 
 ### Carteira, extrato e streak
@@ -244,6 +252,10 @@ Authorization: Bearer {{accessToken}}
 
 ### Desafios do dia: vêm na tela Hoje (campo "challenges"); a conclusão diz quais foram cumpridos ("completedChallenges")
 GET {{host}}/api/v1/today
+Authorization: Bearer {{accessToken}}
+
+### Marcar um desafio de hábito como feito (só os "manual": NO_PHONE, MEDITATE, BIBLE_VERSE, WATER, LEARN, WALK, GRATITUDE)
+POST {{host}}/api/v1/challenges/WATER/check
 Authorization: Bearer {{accessToken}}
 
 ### Comprar um protetor de sequência (40 moedas, guarda até 2; salva um dia de falha na virada do dia)

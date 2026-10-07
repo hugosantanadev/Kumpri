@@ -1,7 +1,7 @@
 import Constants from 'expo-constants'
 
 /**
- * Endereço da API. Em produção vem de EXPO_PUBLIC_API_URL (ex.: https://gasmtask.up.railway.app), definido no
+ * Endereço da API. Em produção vem de EXPO_PUBLIC_API_URL (ex.: https://kumpri.up.railway.app), definido no
  * build. Em desenvolvimento, sem a variável, usa o mesmo computador que roda o Expo (o IP da rede local que o
  * celular já enxerga) na porta EXPO_PUBLIC_API_PORT, ou 8080.
  */

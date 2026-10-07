@@ -100,7 +100,7 @@ export default function RegisterScreen() {
         <Text variant="xsBold" tone="pen" accessibilityRole="link" onPress={() => void Linking.openURL(`${SITE_URL}/privacidade`)}>
           Política de privacidade
         </Text>{' '}
-        do GasmTask.
+        do Kumpri.
       </Text>
       <Button block disabled={submitting || displayName.trim().length < 2 || !email || password.length < 8} onPress={() => void submit()}>
         {submitting ? 'Criando…' : 'Criar conta'}

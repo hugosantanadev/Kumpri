@@ -1,10 +1,10 @@
-# GasmTask: documento de design do jogo
+# Kumpri: documento de design do jogo
 
-O GasmTask é um app de produtividade com cara de jogo. Este documento descreve o jogo que fica em volta das tarefas: o que a pessoa vê, o que ela ganha e por que volta no dia seguinte. As regras de negócio e a arquitetura estão em [architecture.md](architecture.md).
+O Kumpri é um app de produtividade com cara de jogo. Este documento descreve o jogo que fica em volta das tarefas: o que a pessoa vê, o que ela ganha e por que volta no dia seguinte. As regras de negócio e a arquitetura estão em [architecture.md](architecture.md).
 
 ## Situação
 
-Feito: quarto como tela inicial com melhorias e decoração, modo noturno (1); metas da semana com "Fazer hoje", opções e cobrança no domingo (1b); corpo pela Força e carreira com salário (2); saída da noite (3); trilhas prontas (4); leitura com estante no quarto e dicas de livro com tag de afiliado opcional (5); categoria em alta, café no quarto, pet por indicação e itens de época (6).
+Feito: quarto como tela inicial com melhorias e decoração, modo noturno (1); metas da semana com "Fazer hoje", opções e cobrança no domingo (1b); corpo pela Força e carreira com salário (2); saída da noite (3); trilhas prontas (4); leitura com estante no quarto e dicas de livro com tag de afiliado opcional (5); categoria em alta, café no quarto, pet por indicação e itens de época (6); tela Hoje reorganizada, sorteio dos dias das metas, desafios de hábito e diário de fotos (7).
 
 Para depois: o escritório como segundo cenário (depois do Júnior), o tutorial opcional e a monetização (plano Pro com teste grátis).
 
@@ -13,7 +13,7 @@ Para depois: o escritório como segundo cenário (depois do Júnior), o tutorial
 - **Vlogger Go Viral** (Tapps Games): o estúdio é a tela principal e o retrato do progresso; o equipamento tem função (melhora o vídeo) e a decoração é estilo; o assunto em alta rende mais; um café voador dá um impulso curto.
 - **Finch**: o bichinho cresce em fases conforme a pessoa se cuida; com o dia completo ele sai numa aventura e volta com uma história; jornadas prontas tiram a pessoa da tela vazia; o tom é gentil, nada morre.
 
-O que não copiamos: pagar para avançar (multiplicadores, toque automático, moedas à venda) e moeda por toque. Moeda e XP só vêm de tarefa real; dinheiro compra estilo, nunca progresso. E, ao contrário do Finch, o GasmTask mantém estatísticas fortes.
+O que não copiamos: pagar para avançar (multiplicadores, toque automático, moedas à venda) e moeda por toque. Moeda e XP só vêm de tarefa real; dinheiro compra estilo, nunca progresso. E, ao contrário do Finch, o Kumpri mantém estatísticas fortes.
 
 ## O loop
 
@@ -55,13 +55,16 @@ A tela Hoje abre com o quarto do personagem. Ele é o menu e o placar ao mesmo t
 Exemplo real: três frentes de estudo (faculdade, vibecoding para vender sites, Java para emprego), academia 5x e folga na segunda, que pode receber mais coisas.
 
 - **Dias fixos ou meta da semana.** Ao criar a missão, uma escolha só: dias fixos (com horário) ou "N vezes por semana, eu escolho os dias".
-- **Fazer hoje.** A tela Hoje mostra um painel compacto "Metas da semana" (Java 1/3, Academia 2/5) com o botão "Fazer hoje", que põe a meta no dia.
+- **Fazer hoje.** A tela Hoje mostra um painel compacto "Metas da semana" (Java 1/3, Academia 2/5) com o botão "Hoje", que põe a meta no dia.
+- **Sortear minha semana.** Para a lista não crescer com cada meta, um botão espalha as vezes que faltam em dias livres até domingo (um por dia, sem passar do limite do dia); daí em diante elas aparecem no caderno de cada dia.
 - **"Ou" dentro da meta.** Uma meta pode ter opções (Treino: academia ou cardio); ao concluir, a pessoa diz qual fez, e as estatísticas separam por opção.
 - **Sequência sem armadilha.** O dia continua sendo cumprido pelas obrigatórias de dia fixo. A meta flexível é cobrada no fim da semana: bateu, ganha bônus; ficou abaixo, perde um pouco de XP, como uma obrigatória perdida. O que passa da meta conta como extra, com recompensa menor.
 
 ## Princípios de interface
 
-- **Tela limpa.** Inspirado no jogo, mas sem poluição: pouca informação por cima do quarto, um painel por assunto.
+- **Tela limpa.** Inspirado no jogo, mas sem poluição: pouca informação por cima do quarto, um bloco por assunto, separados por título e linha fina (Hoje, Metas da semana, Desafios do dia).
+- **Progresso na frente.** No caderno do dia, o que já foi feito vem primeiro, riscado, com a barra do dia em cima.
+- **Cada número no seu lugar.** Elo, sequência, protetores e o baú da semana ficam na aba Ranking; a tela Hoje fica com o que é para fazer.
 - **Abas claras:** Hoje, Evolução, Loja, Ranking e Perfil, com o mesmo propósito de sempre.
 - **Tutorial** (para depois de começar a vender): um passo a passo opcional na primeira vez, que pode ser pulado.
 
@@ -103,6 +106,11 @@ O Kindle não tem API pública de progresso de leitura; o registro é feito pela
 - **Café no quarto:** concluir no horário faz aparecer um café; tocar nele dá um bônus pequeno na próxima tarefa da hora seguinte.
 - **Pet por indicação:** quem convida um amigo que cumpre o primeiro dia ganha um gato ou cachorro no quarto.
 - **Eventos sazonais:** volta às aulas, Halloween, Natal, Carnaval, com itens que só existem naquela época.
+
+## 7. Hábitos e diário de fotos
+
+- **Desafios de hábito.** Dos três desafios do dia, dois são hábitos simples que a pessoa marca com "Fiz": ficar 15 minutos sem celular, uma pausa em silêncio, ler um versículo, beber água, aprender algo novo, caminhar, anotar uma gratidão. O terceiro continua vindo das tarefas e se cumpre sozinho.
+- **Diário de fotos.** Toda foto de prova fica num diário dia a dia (o treino, o estudo, a leitura), para ver a evolução ao longo do tempo. As três últimas aparecem no topo da Evolução.
 
 ## Monetização (depois)
 

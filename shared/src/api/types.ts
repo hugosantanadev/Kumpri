@@ -32,7 +32,7 @@ export type FieldViolation = {
   message: string
 }
 
-/** Problem Details (RFC 9457) com o `code` estável do GasmTask. */
+/** Problem Details (RFC 9457) com o `code` estável do Kumpri. */
 export type ProblemDetails = {
   type?: string
   title?: string
@@ -276,16 +276,44 @@ export type WeeklyGoal = {
   options: MissionOption[]
 }
 
-export type ChallengeCode = 'EARLY_BIRD' | 'ON_TIME' | 'PHOTO' | 'EXTRA_MILE' | 'VARIETY' | 'FULL_DAY' | 'MARATHON'
+export type ChallengeCode =
+  | 'EARLY_BIRD'
+  | 'ON_TIME'
+  | 'PHOTO'
+  | 'EXTRA_MILE'
+  | 'VARIETY'
+  | 'FULL_DAY'
+  | 'MARATHON'
+  | 'NO_PHONE'
+  | 'MEDITATE'
+  | 'BIBLE_VERSE'
+  | 'WATER'
+  | 'LEARN'
+  | 'WALK'
+  | 'GRATITUDE'
 
-/** Desafio do dia; `progress` vai até `target`. */
+/** Desafio do dia; `progress` vai até `target`. `manual`: hábito que a pessoa marca ("Fiz"). */
 export type DailyChallenge = {
   code: ChallengeCode
   target: number
   progress: number
   completed: boolean
+  manual: boolean
   xpReward: number
   coinReward: number
+}
+
+/** Resposta do "Fiz" de um hábito; `challenge` nulo se ele já estava marcado. */
+export type HabitCheck = { challenge: DailyChallenge | null; xp: XpChange | null; walletBalance: number }
+
+/** Uma foto do feed de evolução; a imagem vem de `/occurrences/{occurrenceId}/proof`. */
+export type ProofFeedItem = {
+  occurrenceId: string
+  title: string
+  category: TaskCategory
+  date: string
+  completedAt: string
+  optionName: string | null
 }
 
 /** `equipmentBonus`: moedas a mais das melhorias do quarto na categoria da tarefa. */

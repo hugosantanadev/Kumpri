@@ -1,7 +1,7 @@
 import type { Sprite } from '../sprite'
 
 /*
- * Marca do GasmTask: o rosto do mascote (o mesmo personagem do jogo, de camiseta azul). Este arquivo não importa
+ * Marca do Kumpri: o rosto do mascote (o mesmo personagem do jogo, de camiseta azul). Este arquivo não importa
  * nada em tempo de execução: o script dos ícones (scripts/generate-icons.ts) o lê direto com o Node.
  */
 export const MASCOT: Sprite = {

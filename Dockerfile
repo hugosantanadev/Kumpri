@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Imagem única para publicar o GasmTask num serviço de contêiner (Railway, Render, Fly.io, Koyeb...):
+# Imagem única para publicar o Kumpri num serviço de contêiner (Railway, Render, Fly.io, Koyeb...):
 # o Spring Boot serve a API do app do celular e o site de divulgação (com privacidade, termos e exclusão de
 # conta) na mesma origem, sem Nginx. Para rodar tudo na própria máquina com Docker, use o docker-compose.yml.
 #

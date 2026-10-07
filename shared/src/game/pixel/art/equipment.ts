@@ -4,7 +4,7 @@ import { FURNITURE } from './furniture'
 
 /*
  * Melhorias do quarto, degrau por degrau (0 = o quarto de quem está começando). O degrau 2 da mesa, da cama e
- * da estante reaproveita os móveis que já existiam. Arte original do GasmTask.
+ * da estante reaproveita os móveis que já existiam. Arte original do Kumpri.
  */
 
 const INK = '#1a1c2c'

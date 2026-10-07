@@ -1,4 +1,4 @@
-# GasmTask
+# Kumpri
 
 App de produtividade com cara de jogo, para celular: tarefas da vida real (estudar, ler, treinar, dormir no horário) viram XP, moedas, elo ranqueado e dias seguidos, e o personagem sai de um colchão no chão até um quarto montado em pixel art. O app vai para a Google Play e a App Store; o site só divulga e guarda os textos legais.
 
@@ -45,7 +45,7 @@ cd backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev     # Windows: mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
-O backend lê o `.env` da raiz, roda as migrations sozinho e, com o perfil `dev`, cria a conta **demo@gasmtask.app** (senha **demo1234**) com seis semanas de histórico e rivais no ranking. Se a porta 8080 estiver ocupada, defina `SERVER_PORT` no `.env`. Nunca use o perfil `dev` num servidor aberto.
+O backend lê o `.env` da raiz, roda as migrations sozinho e, com o perfil `dev`, cria a conta **demo@kumpri.app** (senha **demo1234**) com seis semanas de histórico e rivais no ranking. Se a porta 8080 estiver ocupada, defina `SERVER_PORT` no `.env`. Nunca use o perfil `dev` num servidor aberto.
 
 ### App do celular
 

@@ -14,7 +14,7 @@ import { LandingPage } from './pages/LandingPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 /**
- * Site de divulgação do app GasmTask: a página inicial e os textos que as lojas pedem (privacidade, termos e
+ * Site de divulgação do app Kumpri: a página inicial e os textos que as lojas pedem (privacidade, termos e
  * como excluir a conta). O app em si é só para celular.
  */
 const router = createBrowserRouter([

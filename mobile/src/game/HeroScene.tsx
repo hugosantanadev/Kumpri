@@ -13,7 +13,7 @@ const WIDTH = 96
 const HEIGHT = 48
 
 /** A cena da capa: o mascote no gramado, um baú de ouro e moedas no ar. */
-export function HeroScene({ label = 'O mascote do GasmTask ao lado de um baú de ouro' }: { label?: string }) {
+export function HeroScene({ label = 'O mascote do Kumpri ao lado de um baú de ouro' }: { label?: string }) {
   const { colors } = useTheme()
   const [width, setWidth] = useState(0)
   const player = useMemo(() => dressCharacter(['cap_red', 'scarf_knit'], { strength: 1 }), [])

@@ -1,4 +1,4 @@
-# GasmTask: documento de arquitetura
+# Kumpri: documento de arquitetura
 
 Desenho do MVP aprovado antes da implementação: requisitos, regras de negócio, modelo de dados, arquitetura, endpoints, fluxo do usuário e decisões técnicas. Descreve o sistema completo, inclusive o que ainda será construído; o status de cada fase está no [README](../README.md#fases).
 
@@ -48,7 +48,7 @@ Onde o enunciado original deixava brecha, principalmente em regras que afetam a 
 **Modo jogo (depois do MVP)**
 - RF26 — Elo ranqueado: XP que sobe com as tarefas e desce com as obrigatórias perdidas, elos com divisões e uma roupa exclusiva por elo.
 - RF27 — Atributos de RPG: cada categoria de tarefa treina um atributo do personagem, com nível próprio.
-- RF28 — Desafios diários: três metas sorteadas por dia, valendo XP e moedas.
+- RF28 — Desafios diários: três metas sorteadas por dia (uma das tarefas e dois hábitos marcados à mão, como beber água ou ficar sem celular), valendo XP e moedas.
 - RF29 — Protetor de sequência: item comprado com moedas que salva um dia de falha.
 
 **Evolução, recompensas e SaaS**
@@ -163,7 +163,7 @@ Onde o enunciado original deixava brecha, principalmente em regras que afetam a 
 **Modo jogo**
 - RN31 ⚑ — **Elo ranqueado.** O XP sobe com os pontos de cada tarefa concluída e com +10 no dia cumprido, e desce 5 a cada obrigatória perdida na virada do dia. Nunca fica abaixo de zero. A escada tem 22 degraus: Ferro, Bronze, Prata, Ouro, Platina, Diamante e Mestre, cada um com divisões 1 a 3, e Lenda no topo, a partir de 7.000 XP. O elo é derivado do XP atual, então sobe e desce. Cada elo a partir do Bronze entrega uma roupa exclusiva, que não está à venda; ela vale pelo maior XP já alcançado, então cair de elo não tira a roupa. Por padrão, o ranking ordena pelo XP. Sem temporadas no MVP: o elo é permanente.
 - RN32 — **Atributos.** Estudo treina Inteligência, Exercício treina Força, Leitura treina Sabedoria, Espiritualidade treina Espírito, Sono treina Vitalidade, Projeto treina Criatividade, e Casa e Outros treinam Disciplina. O XP de um atributo é a soma dos pontos das tarefas concluídas dessas categorias. Cada nível pede 25 XP a mais que o anterior. Treino só soma, porque quem sobe e desce é o elo.
-- RN33 ⚑ — **Desafios diários.** No primeiro acesso do dia, sorteiam-se três entre os desafios que o plano do dia permite cumprir e que ainda não foram cumpridos. O sorteio é fixo por pessoa e por dia e fica gravado. O catálogo: Madrugador (2 tarefas antes do meio-dia, só sorteado antes das 10h), Pontual (2 no horário), Registro (1 com foto), Milha extra (1 extra), Variedade (3 categorias), Dia completo e Maratona (4 tarefas). O progresso vem das tarefas do dia. Cada desafio cumprido paga +10 XP e +3 moedas uma vez; o que não foi cumprido expira com o dia.
+- RN33 ⚑ — **Desafios diários.** No primeiro acesso do dia, sorteiam-se três entre os desafios que o plano do dia permite cumprir e que ainda não foram cumpridos. O sorteio é fixo por pessoa e por dia e fica gravado. Dos três, um vem das tarefas: Madrugador (2 tarefas antes do meio-dia, só sorteado antes das 10h), Pontual (2 no horário), Registro (1 com foto), Milha extra (1 extra), Variedade (3 categorias), Dia completo e Maratona (4 tarefas), com o progresso calculado das tarefas do dia. Os outros dois são hábitos que a pessoa marca com "Fiz": Sem celular (15 minutos), Pausa em silêncio, Um versículo, Água, Algo novo, Caminhada e Gratidão (se nenhum das tarefas for possível, entram mais hábitos). Cada desafio cumprido paga +10 XP e +3 moedas uma vez; o que não foi cumprido expira com o dia.
 - RN34 ⚑ — **Protetor de sequência.** Custa 40 moedas, e dá para guardar até 2. Na virada do dia, uma falha com protetor guardado consome um e fecha como dia protegido (FROZEN): a sequência não zera nem sobe. O protetor salva a sequência, não o XP, então a obrigatória perdida ainda custa XP.
 
 **Evolução, recompensas e SaaS**
@@ -291,8 +291,8 @@ A navegação inferior tem cinco abas:
 ```
 gasmtask/
 ├── backend/
-│   ├── src/main/java/com/gasmtask/
-│   │   ├── GasmTaskApplication.java
+│   ├── src/main/java/com/kumpri/
+│   │   ├── KumpriApplication.java
 │   │   ├── shared/
 │   │   │   ├── config/        # Clock, OpenAPI, Jackson
 │   │   │   ├── security/      # SecurityConfig, JWT, CurrentUser
@@ -331,7 +331,7 @@ gasmtask/
 │   ├── src/main/resources/
 │   │   ├── application.yml
 │   │   └── db/migration/      # V1__auth.sql, V2__tasks_planning.sql, … + seeds
-│   ├── src/test/java/com/gasmtask/   # unitários por regra, integração por módulo
+│   ├── src/test/java/com/kumpri/   # unitários por regra, integração por módulo
 │   ├── Dockerfile
 │   └── pom.xml
 ├── mobile/                    # app do celular (React Native com Expo)
@@ -406,6 +406,9 @@ Todas as rotas ficam sob `/api/v1`, trocam JSON e exigem `Authorization: Bearer 
 | GET | `/weeks/{weekStart}/summary` | Resumo semanal |
 | GET | `/reminders/upcoming?hours=24` | Próximos lembretes calculados (até 168 horas: o app agenda a semana no celular) |
 | POST | `/tasks/{id}/today` | "Fazer hoje": põe a meta da semana no dia de hoje |
+| POST | `/weeks/current/goals/shuffle` | "Sortear minha semana": espalha as vezes que faltam de cada meta em dias livres até domingo |
+| POST | `/challenges/{code}/check` | Marca um desafio de hábito (água, sem celular…) como feito e paga XP e moedas |
+| GET | `/occurrences/proofs?page=0&size=12` | Diário de fotos: as tarefas concluídas com foto, da mais nova para a mais antiga |
 | GET | `/equipment` | Trilhas de melhoria do quarto, degrau atual e próximo |
 | POST | `/outings/{id}/collect` | Pega o presente da saída da noite |
 | POST | `/coffee/drink` | Toma o café pronto do quarto |
@@ -517,4 +520,4 @@ O MVP é construído em cinco fases. Cada uma termina executável e testada:
 
 Depois do MVP veio o **modo jogo** (RF26 a RF29, RN31 a RN34): elo ranqueado, atributos, desafios diários e protetor de sequência. Em seguida, **evolução e identidade** (RF30 a RF35, RN35 a RN39): evolução por missão, títulos, baú semanal, base de SaaS e a camada visual em pixel art.
 
-Por fim, o **app do celular**: o cliente passou de PWA para React Native (Expo), para ir às lojas, com o código comum em `shared/`; o PWA virou o site de divulgação (com privacidade, termos e exclusão de conta). Junto vieram o quarto como tela inicial com melhorias, metas da semana, corpo e carreira, saída da noite, trilhas prontas, leitura com dicas de livro e os temperos (categoria em alta, café, pet por indicação e itens de época), descritos em [game-design.md](game-design.md).
+Por fim, o **app do celular**: o cliente passou de PWA para React Native (Expo), para ir às lojas, com o código comum em `shared/`; o PWA virou o site de divulgação (com privacidade, termos e exclusão de conta). Junto vieram o quarto como tela inicial com melhorias, metas da semana, corpo e carreira, saída da noite, trilhas prontas, leitura com dicas de livro e os temperos (categoria em alta, café, pet por indicação e itens de época), descritos em [game-design.md](game-design.md). Depois, o app mudou de nome para **Kumpri**, a tela Hoje foi reorganizada em blocos (caderno do dia com o que já foi feito em cima, metas da semana com sorteio dos dias, desafios de hábito), elo e sequência passaram para o Ranking e as fotos de prova ganharam um diário.

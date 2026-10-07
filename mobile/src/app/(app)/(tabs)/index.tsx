@@ -1,34 +1,29 @@
 import { useEffect, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { router } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 
 import type { Occurrence, Period, Today } from '@shared/api/types'
+import { wornCodes } from '@shared/game/pixel/items'
 import { describeDay, hourIn, safeTimeZone, timeOfDay } from '@shared/lib/datetime'
-import { addDays, weekStartOf } from '@shared/lib/days'
 import { sameRank } from '@shared/lib/rank'
 
 import { useCurrentUser } from '../../../auth/context'
 import { ErrorBox, Loading } from '../../../components/Feedback'
 import { Screen } from '../../../components/Screen'
-import { Text } from '../../../components/Text'
-import { PixelIcon } from '../../../game/PixelSprite'
-import { readSeenRank, writeSeenRank } from '../../../game/rankMemory'
-import { publishReward } from '../../../game/rewardFeedback'
-import { wornCodes } from '@shared/game/pixel/items'
-import { useNow } from '../../../lib/useNow'
-import { ChestCard, ChestProgress } from '../../../features/chest/ChestCard'
+import { Section } from '../../../components/Section'
+import { ChestCard } from '../../../features/chest/ChestCard'
 import { StartCard } from '../../../features/journeys/StartCard'
 import { OutingCard } from '../../../features/outing/OutingCard'
-import { useWeekSummary } from '../../../features/stats/statsApi'
 import { useCharacter } from '../../../features/store/storeApi'
 import { ChallengesPanel } from '../../../features/today/ChallengesPanel'
 import { CompleteSheet } from '../../../features/today/CompleteSheet'
-import { WeeklyGoals } from '../../../features/today/WeeklyGoals'
 import { RoomHero } from '../../../features/today/RoomHero'
-import { Scoreboard } from '../../../features/today/Scoreboard'
-import { Agenda, NextCard, ProgressPanel, QuickActions } from '../../../features/today/TodayParts'
+import { Agenda, dayCount } from '../../../features/today/TodayParts'
+import { WeeklyGoals } from '../../../features/today/WeeklyGoals'
 import { useToday } from '../../../features/today/todayApi'
-import { space } from '../../../theme/tokens'
+import { readSeenRank, writeSeenRank } from '../../../game/rankMemory'
+import { publishReward } from '../../../game/rewardFeedback'
+import { useNow } from '../../../lib/useNow'
 
 const GREETINGS: Record<Period, string> = {
   MORNING: 'Bom dia',
@@ -37,6 +32,10 @@ const GREETINGS: Record<Period, string> = {
   NIGHT: 'Boa noite',
 }
 
+/**
+ * A tela Hoje, em blocos separados: o quarto; o que há para pegar (saída da noite, baú), só quando existe; o
+ * caderno do dia; as metas da semana; e os desafios. Elo e sequência ficam no Ranking.
+ */
 export default function TodayScreen() {
   const user = useCurrentUser()
   const queryClient = useQueryClient()
@@ -67,9 +66,7 @@ export default function TodayScreen() {
     <Screen
       tabs
       onRefresh={() =>
-        Promise.all(
-          ['today', 'room', 'equipment', 'character', 'stats'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
-        )
+        Promise.all(['today', 'room', 'equipment', 'character'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))
       }
     >
       <RoomHero
@@ -81,7 +78,6 @@ export default function TodayScreen() {
         state={character.data?.state ?? 'IDLE'}
         strength={strength}
         spices={data?.spices}
-        title={character.data?.activeTitle ?? user.activeTitle}
       />
       {today.isPending && <Loading label="Carregando o dia…" />}
       {today.isError && <ErrorBox error={today.error} onRetry={() => void today.refetch()} />}
@@ -93,31 +89,40 @@ export default function TodayScreen() {
 
 function DayContent({ data, period, onSelect }: { data: Today; period: Period; onSelect: (o: Occurrence) => void }) {
   const next = data.occurrences.find((o) => o.id === data.nextOccurrenceId) ?? null
-  const summary = useWeekSummary(weekStartOf(data.date))
+  const { done, total } = dayCount(data)
 
   return (
     <>
-      <Scoreboard data={data} />
-      {data.streak.lastFrozenDate === addDays(data.date, -1) && (
-        <View style={styles.frozen}>
-          <PixelIcon name="shield" size={16} />
-          <Text variant="smallBold">Seu protetor salvou a sequência ontem.</Text>
-        </View>
-      )}
       <StartCard />
-      {data.pendingOuting && <OutingCard outing={data.pendingOuting} />}
-      {data.pendingChest && <ChestCard chest={data.pendingChest} />}
-      <ProgressPanel data={data} />
-      {next && <NextCard next={next} onSelect={onSelect} />}
-      <Agenda data={data} period={period} nextId={next?.id ?? null} onSelect={onSelect} />
-      <WeeklyGoals data={data} onSelect={onSelect} />
-      <QuickActions />
-      <ChallengesPanel challenges={data.challenges} />
-      {summary.data && <ChestProgress summary={summary.data} />}
+      {(data.pendingOuting || data.pendingChest) && (
+        <Section title="Para pegar">
+          {data.pendingOuting && <OutingCard outing={data.pendingOuting} />}
+          {data.pendingChest && <ChestCard chest={data.pendingChest} />}
+        </Section>
+      )}
+
+      <Section
+        title="Hoje"
+        aside={total > 0 ? `${done} de ${total} feitas` : undefined}
+        action={{ label: 'Semana', onPress: () => router.push('/semana') }}
+      >
+        <Agenda data={data} period={period} nextId={next?.id ?? null} onSelect={onSelect} />
+      </Section>
+
+      {data.weeklyGoals.length > 0 && (
+        <Section title="Metas da semana" action={{ label: 'Missões', onPress: () => router.push('/missoes') }}>
+          <WeeklyGoals data={data} onSelect={onSelect} />
+        </Section>
+      )}
+
+      {data.challenges.length > 0 && (
+        <Section
+          title="Desafios do dia"
+          aside={`${data.challenges.filter((challenge) => challenge.completed).length} de ${data.challenges.length}`}
+        >
+          <ChallengesPanel challenges={data.challenges} />
+        </Section>
+      )}
     </>
   )
 }
-
-const styles = StyleSheet.create({
-  frozen: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
-})

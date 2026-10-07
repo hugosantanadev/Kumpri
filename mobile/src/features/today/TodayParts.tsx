@@ -1,85 +1,37 @@
-import { Pressable, StyleSheet, View } from 'react-native'
-import { router } from 'expo-router'
+import { StyleSheet, View } from 'react-native'
 
 import type { Occurrence, Period, Today } from '@shared/api/types'
 import { DAY_PERIODS, timeOfDay } from '@shared/lib/datetime'
-import { formatTime, minutesOf, plural } from '@shared/lib/days'
+import { minutesOf } from '@shared/lib/days'
 
 import { Empty } from '../../components/Feedback'
-import { Icon } from '../../components/Icon'
-import { PixelBox } from '../../components/PixelBox'
 import { ProgressBar } from '../../components/ProgressBar'
 import { Text } from '../../components/Text'
 import { useTheme } from '../../theme/ThemeProvider'
 import { radius, space } from '../../theme/tokens'
 import { OccurrenceRow } from './OccurrenceRow'
 
-/** Quanto falta para cumprir o dia, numa frase, com a barra das obrigatórias. */
-export function ProgressPanel({ data }: { data: Today }) {
-  const { mandatoryPlanned: planned, mandatoryDone: done } = data.progress
-  const missing = planned - done
-  let message: string
-  if (data.streak.todayStatus === 'REST') message = 'Dia de descanso: sem obrigatórias, a sequência fica como está.'
-  else if (data.streak.todayStatus === 'FULFILLED') message = `Dia cumprido. Sequência de ${plural(data.streak.current, 'dia', 'dias')}.`
-  else message = `${missing === 1 ? 'Falta 1 obrigatória' : `Faltam ${missing} obrigatórias`} para manter a sequência.`
-
-  return (
-    <View style={styles.progress}>
-      <Text variant="heading" accessibilityRole="header">
-        {message}
-      </Text>
-      {planned > 0 && (
-        <>
-          <ProgressBar value={done / planned} label="Obrigatórias concluídas" now={done} max={planned} />
-          <Text variant="small" tone="pencil">
-            {done} de {plural(planned, 'obrigatória', 'obrigatórias')}
-            {data.progress.extrasPlanned > 0 &&
-              `, ${data.progress.extrasDone} de ${plural(data.progress.extrasPlanned, 'extra', 'extras')}`}
-          </Text>
-        </>
-      )}
-    </View>
-  )
+/** Feitas e total do dia (obrigatórias, extras e metas), para o título da seção. */
+export function dayCount(data: Today): { done: number; total: number } {
+  return {
+    done: data.occurrences.filter((o) => o.status === 'COMPLETED').length,
+    total: data.occurrences.length,
+  }
 }
 
-/** A próxima tarefa, num cartão que se toca para concluir. */
-export function NextCard({ next, onSelect }: { next: Occurrence; onSelect: (occurrence: Occurrence) => void }) {
-  const { colors } = useTheme()
-  return (
-    <Pressable
-      onPress={() => onSelect(next)}
-      accessibilityRole="button"
-      accessibilityLabel={`Próxima: ${next.title}, ${formatTime(next.plannedTime) ?? 'sem horário'}`}
-    >
-      {({ pressed }) => (
-        <PixelBox background={colors.penSoft} shadow={pressed ? 'none' : 'bottom'} style={pressed && { marginTop: 4 }} contentStyle={styles.next}>
-          <Text variant="smallBold" tone="pen">
-            Próxima
-          </Text>
-          <View style={styles.nextRow}>
-            <Text variant="heading" style={styles.flex} numberOfLines={2}>
-              {next.title}
-            </Text>
-            <Text tone="pencil">{formatTime(next.plannedTime) ?? 'sem horário'}</Text>
-          </View>
-        </PixelBox>
-      )}
-    </Pressable>
-  )
-}
-
-/** Agrupa pelo período do horário planejado; na noite, 19h–23h vêm antes da madrugada. */
-function inPeriod(occurrences: Occurrence[], period: Period): Occurrence[] {
+/** Ordem dentro do período; na noite, 19h–23h vêm antes da madrugada. */
+function byTime(a: Occurrence, b: Occurrence): number {
   const key = (o: Occurrence) => {
     const minutes = minutesOf(o.plannedTime ?? '00:00')
     return minutes < 300 ? minutes + 1440 : minutes
   }
-  return occurrences
-    .filter((o) => o.plannedTime && timeOfDay(Number(o.plannedTime.slice(0, 2))) === period)
-    .sort((a, b) => key(a) - key(b))
+  return key(a) - key(b)
 }
 
-/** A agenda do dia em períodos (manhã, tarde, pôr do sol, noite) e as tarefas sem horário no fim. */
+/**
+ * O caderno do dia. Em cima, o que já foi feito (riscado, para dar a ideia de progresso); embaixo, o que falta,
+ * separado pelos períodos que têm tarefa e, no fim, as tarefas sem horário.
+ */
 export function Agenda({
   data,
   period,
@@ -92,50 +44,72 @@ export function Agenda({
   onSelect: (occurrence: Occurrence) => void
 }) {
   const { colors } = useTheme()
-  const untimed = data.occurrences.filter((o) => !o.plannedTime)
   if (data.occurrences.length === 0) {
     return (
       <Empty
-        title="Nenhuma tarefa para hoje."
+        title="Nada para hoje."
         text={
           data.onboarding
             ? 'É seu primeiro dia: crie uma missão ou escolha uma trilha pronta e ela já entra no plano de hoje.'
-            : 'Crie uma missão, faça uma meta da semana hoje ou inclua uma das suas no dia pela Semana.'
+            : 'Aproveite o descanso, ou ponha uma meta da semana no dia.'
         }
       />
     )
   }
+  const { done, total } = dayCount(data)
+  const finished = data.occurrences.filter((o) => o.status !== 'PENDING').sort(byTime)
+  const pending = data.occurrences.filter((o) => o.status === 'PENDING')
+  const untimed = pending.filter((o) => !o.plannedTime)
+  const periods = DAY_PERIODS.map((slot) => ({
+    slot,
+    items: pending.filter((o) => o.plannedTime && timeOfDay(Number(o.plannedTime.slice(0, 2))) === slot.id).sort(byTime),
+  })).filter((group) => group.items.length > 0)
+
   return (
-    <View style={[styles.agenda, { borderColor: colors.line, backgroundColor: colors.paperRaised }]}>
-      {DAY_PERIODS.map((slot) => {
-        const items = inPeriod(data.occurrences, slot.id)
-        const current = slot.id === period
-        return (
+    <View style={styles.wrap}>
+      <ProgressBar value={total > 0 ? done / total : 0} height={10} label="Tarefas feitas hoje" now={done} max={total} />
+      <View style={[styles.notebook, { borderColor: colors.line, backgroundColor: colors.paperRaised }]}>
+        {finished.length > 0 && (
+          <View>
+            <Head label="Feitas" />
+            {finished.map((o) => (
+              <OccurrenceRow key={o.id} occurrence={o} compact onSelect={onSelect} />
+            ))}
+          </View>
+        )}
+        {periods.map(({ slot, items }) => (
           <View key={slot.id}>
-            <PeriodHead start={slot.start} label={slot.label} current={current} />
+            <Head label={slot.label} start={slot.start} current={slot.id === period} />
             {items.map((o) => (
               <OccurrenceRow key={o.id} occurrence={o} next={o.id === nextId} onSelect={onSelect} />
             ))}
           </View>
-        )
-      })}
-      {untimed.length > 0 && (
-        <View>
-          <PeriodHead start="" label="Sem horário" current={false} />
-          {untimed.map((o) => (
-            <OccurrenceRow key={o.id} occurrence={o} next={o.id === nextId} onSelect={onSelect} />
-          ))}
-        </View>
-      )}
+        ))}
+        {untimed.length > 0 && (
+          <View>
+            <Head label="Sem horário" />
+            {untimed.map((o) => (
+              <OccurrenceRow key={o.id} occurrence={o} next={o.id === nextId} onSelect={onSelect} />
+            ))}
+          </View>
+        )}
+        {pending.length === 0 && (
+          <View style={styles.allDone}>
+            <Text variant="bodyBold" tone="doneStrong">
+              Tudo feito por hoje.
+            </Text>
+          </View>
+        )}
+      </View>
     </View>
   )
 }
 
-function PeriodHead({ start, label, current }: { start: string; label: string; current: boolean }) {
+function Head({ label, start = '', current = false }: { label: string; start?: string; current?: boolean }) {
   const { colors } = useTheme()
   return (
-    <View style={[styles.periodHead, { borderBottomColor: colors.rule }]} accessibilityRole="header">
-      <Text variant="tiny" tone="pencil" style={styles.periodStart}>
+    <View style={[styles.head, { borderBottomColor: colors.rule }]} accessibilityRole="header">
+      <Text variant="tiny" tone="pencil" style={styles.start}>
         {start}
       </Text>
       <Text variant="label" tone={current ? 'pen' : 'ink'}>
@@ -152,57 +126,11 @@ function PeriodHead({ start, label, current }: { start: string; label: string; c
   )
 }
 
-/** Atalhos para planejar: a semana, as missões e uma missão nova. */
-export function QuickActions() {
-  const { colors } = useTheme()
-  const actions = [
-    { label: 'Semana', icon: 'calendar' as const, href: '/semana' as const },
-    { label: 'Missões', icon: 'pencil' as const, href: '/missoes' as const },
-    { label: 'Nova missão', icon: 'plus' as const, href: '/missoes/nova' as const },
-  ]
-  return (
-    <View style={styles.actions}>
-      {actions.map((action) => (
-        <Pressable
-          key={action.label}
-          onPress={() => router.push(action.href)}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.action,
-            {
-              borderColor: colors.line,
-              backgroundColor: colors.paperRaised,
-              borderBottomWidth: pressed ? 2 : 5,
-              marginTop: pressed ? 3 : 0,
-            },
-          ]}
-        >
-          <Icon name={action.icon} size={20} />
-          <Text variant="smallLabel" numberOfLines={1}>
-            {action.label}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  progress: { gap: space[2] },
-  next: { padding: space[3], gap: 2 },
-  nextRow: { flexDirection: 'row', alignItems: 'baseline', gap: space[3] },
-  agenda: { borderWidth: 2, borderRadius: radius.m, overflow: 'hidden' },
-  periodHead: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 40, borderBottomWidth: 1 },
-  periodStart: { width: 52, paddingRight: space[2], textAlign: 'right' },
+  wrap: { gap: space[3] },
+  notebook: { borderWidth: 2, borderRadius: radius.m, overflow: 'hidden' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 40, borderBottomWidth: 1 },
+  start: { width: 52, paddingRight: space[2], textAlign: 'right' },
   now: { paddingHorizontal: space[2], borderWidth: 2, borderRadius: radius.s },
-  actions: { flexDirection: 'row', gap: space[2] },
-  action: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 2,
-    paddingVertical: space[2],
-    borderWidth: 2,
-    borderRadius: radius.m,
-  },
+  allDone: { padding: space[4], alignItems: 'center' },
 })

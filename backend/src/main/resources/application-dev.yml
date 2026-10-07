@@ -3,5 +3,5 @@
 # Não use este perfil num servidor aberto: a senha da demo é pública.
 app:
   demo:
-    email: demo@gasmtask.app
+    email: demo@kumpri.app
     password: demo1234

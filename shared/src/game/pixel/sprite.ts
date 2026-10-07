@@ -1,5 +1,5 @@
 /**
- * Motor de pixel art do GasmTask: um sprite é uma grade de letras, cada letra uma cor da paleta e "." um pixel
+ * Motor de pixel art do Kumpri: um sprite é uma grade de letras, cada letra uma cor da paleta e "." um pixel
  * vazio. Desenhar assim deixa a arte no código, versionada e revisável como texto, sem arquivos de imagem.
  */
 

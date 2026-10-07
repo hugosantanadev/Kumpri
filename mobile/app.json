@@ -1,21 +1,21 @@
 {
   "expo": {
-    "name": "GasmTask",
+    "name": "Kumpri",
     "slug": "kumpri",
-    "scheme": "gasmtask",
+    "scheme": "kumpri",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.gasmtask",
+      "bundleIdentifier": "app.kumpri",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "app.gasmtask",
+      "package": "app.kumpri",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
@@ -55,8 +55,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "O GasmTask usa a câmera para você tirar a foto de prova de uma tarefa.",
-          "photosPermission": "O GasmTask abre suas fotos para você escolher a foto de prova de uma tarefa."
+          "cameraPermission": "O Kumpri usa a câmera para você tirar a foto de prova de uma tarefa.",
+          "photosPermission": "O Kumpri abre suas fotos para você escolher a foto de prova de uma tarefa."
         }
       ],
       [

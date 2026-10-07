@@ -8,6 +8,13 @@ const NAMES: Record<ChallengeCode, string> = {
   VARIETY: 'Variedade',
   FULL_DAY: 'Dia completo',
   MARATHON: 'Maratona',
+  NO_PHONE: 'Sem celular',
+  MEDITATE: 'Pausa em silêncio',
+  BIBLE_VERSE: 'Um versículo',
+  WATER: 'Água',
+  LEARN: 'Algo novo',
+  WALK: 'Caminhada',
+  GRATITUDE: 'Gratidão',
 }
 
 export function challengeName(code: ChallengeCode): string {
@@ -31,5 +38,19 @@ export function challengeGoal(challenge: Pick<DailyChallenge, 'code' | 'target'>
       return 'Conclua todas as obrigatórias de hoje.'
     case 'MARATHON':
       return `Conclua ${challenge.target} tarefas hoje.`
+    case 'NO_PHONE':
+      return 'Fique 15 minutos longe do celular.'
+    case 'MEDITATE':
+      return 'Medite ou ore por alguns minutos.'
+    case 'BIBLE_VERSE':
+      return 'Leia um versículo e pense nele.'
+    case 'WATER':
+      return 'Beba água ao longo do dia.'
+    case 'LEARN':
+      return 'Aprenda uma coisa nova hoje.'
+    case 'WALK':
+      return 'Caminhe 10 minutos.'
+    case 'GRATITUDE':
+      return 'Agradeça por três coisas do seu dia.'
   }
 }
