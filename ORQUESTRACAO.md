@@ -110,6 +110,8 @@ Responda escrevendo a escolha ao lado. Cada uma destrava tarefas da seção 5.
 | D9 | Alarme de acordar: só visual (o personagem acorda no horário) ou também uma notificação no celular? | Visual + notificação local opcional (o app já usa `expo-notifications` para lembretes) | |
 | D10 | Paleta única da arte nova | Resurrect 64 (Lospec): quente, com bons tons de pele | **Resurrect 64** (Hugo, 10/12/2026) |
 | D11 | Mostrar a carreira no quarto (crachá, diploma, quadro na parede por cargo)? | Sim, na Fase C da arte | |
+| D12 | Arte sem desenhar à mão (o Hugo não desenha pixel art) | 1 quadro por sprite e animação feita pelo código (T41); brilhos da noite feitos pelo código; arquivos simples gerados por script (T47); sem retoque obrigatório: se ficar ruim, gera de novo no Gemini | **Aceito** (Hugo, 10/12/2026) |
+| D13 | Cabelo, roupas e itens de cabeça/acessório em camadas exigem recorte e alinhamento à mão. Como fazer? | Decidir depois da Fase A pronta: contratar um pixel artist só para o personagem e as roupas, ou trocar as camadas por sprites inteiros | |
 
 ---
 
@@ -377,7 +379,8 @@ Princípio: **uma coisa principal por tela**. Na Hoje, a principal é "qual a pr
 ### Fase 5 — Pixel art maior (o Hugo desenha, o agente integra)
 
 #### [ ] T40 · 🧑 HUGO · ❓ D4 D5 D10 · P2 · Desenhar a arte nova
-- Depende de: D4, D5, D10, T46 (o script de limpeza, se for usar IA)
+- Depende de: D4, D10, T46, T47
+- **Caminho sem desenhar (D12):** seguir `docs/prompts-sprites.md` do começo ao fim. Gerar no Gemini, salvar com o nome indicado em `tools/pixelize/entrada/` e rodar `npm run tudo`.
 - **Especificação completa em `docs/arte.md`:** estilo, paleta, tamanho exato de cada arquivo, poses, físicos, camadas, nomes, pastas, prompts para o Gemini e a lista de conferência. Siga a ordem da seção 6 (Fase A primeiro).
 - A arte só entra no app (T41) quando a **Fase A inteira** estiver pronta: misturar o estilo novo com o antigo fica pior.
 - Se for comprar um pacote pronto (itch.io) ou contratar um artista, confira na licença que permite uso comercial em app.
@@ -393,6 +396,8 @@ Princípio: **uma coisa principal por tela**. Na Hoje, a principal é "qual a pr
   5. Escala: arredondar para um número inteiro de pixels físicos (`PixelRatio.get()`) para todos os pixels da arte ficarem do mesmo tamanho.
   6. Trocar as constantes e as posições de `shared/src/game/pixel/room.ts` pelas da seção 3.2 de `docs/arte.md` (quarto de 256×144, piso na linha 96, móveis encostados na linha 100) e ajustar `room.test.ts`.
   7. Personagem: empilhar as camadas na ordem da seção 4.4 de `docs/arte.md`. Escolher o arquivo do corpo por pose e por físico (`buildFor`), e trocar a cor da pele pela paleta da T44.
+  8. **Animação pelo código (D12):** cada sprite tem 1 quadro só. Respiração: o personagem sobe 1 px e volta a cada 1,2 s. Comemorando: pulo de 6 px de altura, 0,5 s. Chama, rabo, peixe e pisca-pisca: balanço de 1 px para os lados a cada 0,6 s. Zzz: sobe 4 px e some, em loop de 2 s. Acordando: a pose aparece 1,5 s e depois troca para `frente_em_pe`.
+  9. **Brilhos da noite pelo código (D12):** no lugar dos `_luz.png`, desenhar com Skia 3 círculos concêntricos na cor da fonte (opacidade 15%, 35% e 60%, raios 24, 14 e 6 px da arte). Fonte e cor: luminária (`fbb954`, na ponta da lâmpada), neon (`f04f78`, no centro da placa), tela do computador (`8fd3ff`, no centro do monitor), aquário (`8ff8e2`), abóbora (`f79617`) e árvore de Natal (`f9c22b`).
 
 #### [ ] T42 · 🤖 · P3 · Mesma arte no site
 - Depende de: T41
@@ -450,6 +455,35 @@ Princípio: **uma coisa principal por tela**. Na Hoje, a principal é "qual a pr
   - `README.md` (português, curto): para que serve, `npm install`, exemplo de uso, e o lembrete de que o resultado ainda passa por ajuste à mão (`docs/arte.md`, seção 7).
 - Verificação: em `tools/pixelize/`, `npm install` e `npm test` com todos os testes passando; e `node pixelize.mjs` sem argumentos sai com código 1 mostrando o uso.
 
+#### [x] T47 · 🤖 · P2 · Processar todos os sprites de uma vez e gerar os arquivos simples (feito em 10/12/2026)
+- Depende de: T46
+- Para quê (D12): o Hugo não desenha. Ele só salva as imagens do Gemini com o nome certo numa pasta e roda **um** comando. Nenhum tamanho é digitado à mão, e o que é simples (escuridão, sombra, lombadas, Zzz, tons de pele) sai de um script.
+- **Já criado pelo orquestrador:** `tools/pixelize/sprites.json`, com `{ "saida": "../../shared/assets/pixel", "sprites": [ { "nome", "pasta", "largura", "altura", "alturaObjeto"?, "preencher"? } ] }` e 95 itens. **Não altere esse arquivo.**
+- Passos, todos em `tools/pixelize/`:
+  1. `npm install jpeg-js` (JS puro). Em `lib.mjs`, criar `lerImagem(buffer, nomeDoArquivo)`: se a extensão (minúscula) for `.png`, usa `PNG.sync.read`; se for `.jpg` ou `.jpeg`, usa `jpeg.decode(buffer, { useTArray: true })`; senão, `throw new Error('Formato não suportado: use PNG ou JPG.')`. Devolve `{ width, height, data }`. Para isso, `lib.mjs` passa a importar `pngjs` e `jpeg-js`. Usar `lerImagem` no `pixelize.mjs`, no lugar do `PNG.sync.read`.
+  2. Em `pixelize(imagem, opções)`, aceitar duas opções novas (usar as duas juntas → `throw new Error('Use alturaObjeto ou preencher, não os dois.')`):
+     - `alturaObjeto` (inteiro): no passo 3, a escala passa a ser `s = caixaA / alturaObjeto`. `w` e `h` são calculados igual. Se `w > largura` ou `h > altura` → ``throw new Error(`O objeto ficou com ${w}x${h} e não cabe em ${largura}x${altura}. Gere de novo com os braços mais junto ao corpo.`)``. Serve para o personagem ficar na mesma escala em todas as poses.
+     - `preencher` (booleano): pula o passo 1 (todo pixel é objeto, nada é fundo). A caixa vira o maior recorte central da imagem com a proporção `largura/altura`: se `width/height > largura/altura`, então `caixaA = height`, `caixaL = round(height·largura/altura)`, `caixaX = floor((width-caixaL)/2)`, `caixaY = 0`; senão, `caixaL = width`, `caixaA = round(width·altura/largura)`, `caixaX = 0`, `caixaY = floor((height-caixaA)/2)`. O resto segue igual. Serve para o fundo do quarto, que não tem magenta.
+  3. `pixelize.mjs`: opções novas `--altura-objeto <n>` (inteiro maior que zero) e `--preencher` (sem valor). Antes de gravar, `fs.mkdirSync(path.dirname(saida), { recursive: true })`. Atualizar o texto `USO`.
+  4. Em `lib.mjs`, criar a função pura `planejarLote(sprites, arquivos)`, em que `sprites` é a lista do `sprites.json` e `arquivos` são nomes de arquivo da pasta de entrada. Um arquivo combina com o sprite se o nome sem extensão for igual a `sprite.nome` e a extensão (minúscula) for `.png`, `.jpg` ou `.jpeg`. Devolve `{ fazer: [{ sprite, arquivo }], faltando: [sprite.nome], ignorados: [arquivo] }`, em que `ignorados` são os arquivos que não combinam com nenhum sprite. Se dois arquivos combinarem com o mesmo sprite, o primeiro em ordem alfabética vai para `fazer` e o outro para `ignorados`.
+  5. `lote.mjs` (script `"tudo": "node lote.mjs"`): lê `sprites.json`; a entrada é `entrada/` ao lado do script (cria se não existir); chama `planejarLote`. Para cada item de `fazer`, roda `pixelize` com `largura`, `altura`, `alturaObjeto` e `preencher` do sprite e grava em `<saida>/<pasta>/<nome>.png`, com caminhos relativos ao script e a pasta criada se faltar. Imprime `OK <pasta>/<nome>.png` ou `ERRO <arquivo>: <mensagem>` e segue para o próximo. Para cada ignorado, imprime `IGNORADO <arquivo> (nome fora da lista de docs/prompts-sprites.md)`. No fim, `Prontos: X | Com erro: Y | Faltando: Z de N`. Sai com código 1 se Y > 0, senão com 0.
+  6. `simples.mjs` (script `"simples": "node simples.mjs"`): grava em `<saida>` (a mesma do `sprites.json`), criando as pastas. Cores em hex da Resurrect 64:
+     - `room/noite_luz.png`, 256×144: todo pixel `323353` com alfa 140;
+     - `room/sombra_objeto.png`, 32×6: pixel (x, y) pintado com `2e222f` e alfa 102 se `((x+0.5-16)/16)² + ((y+0.5-3)/3)² <= 1`; o resto transparente;
+     - `room/lombadas.png`, 24×13: 8 lombadas de 3 px de largura (a lombada i ocupa x de 3i a 3i+2), alturas `[12,13,12,12,13,12,12,13]` pisando na linha 12, cores `[b33831, 4d65b4, 239063, f9c22b, 6b3e75, cd683d, 0b8a8f, c32454]`, e a 3ª linha de cima de cada lombada em `c7dcd0`; alfa 255; o resto transparente;
+     - `character/body/zzz.png`, 12×10, `#` = `c7dcd0` com alfa 255 e `.` = transparente, linhas de cima para baixo: `......#####.`, `.........#..`, `........#...`, `.......#....`, `......#####.`, `............`, `.###........`, `..#.........`, `.###........`, `............`;
+     - `character/skin/tons.png`, 3×4 (colunas: sombra, base, luz; linhas: clara, média, morena, negra): `f68181 fca790 fdcbb0` / `cd683d e6904e fbb954` / `9e4539 cd683d e6904e` / `6e2727 9e4539 cd683d`, alfa 255 (valores iniciais; a T44 pode ajustar).
+     Imprime `Salvo <caminho>` para cada um.
+  7. `.gitignore`: acrescentar `entrada/`.
+  8. Testes novos em `pixelize.test.mjs`:
+     7. `alturaObjeto`: grade 8×8 de blocos de 10 px sobre magenta, `pixelize` com largura 10, altura 10 e `alturaObjeto` 4 → objeto 4×4 em x=3, y=6, e o resto transparente;
+     8. `alturaObjeto` grande demais (mesma grade, largura 10, altura 10, `alturaObjeto` 20) → lança um erro com "não cabe";
+     9. `preencher`: imagem 20×10 sem magenta, metade esquerda com uma cor da paleta e metade direita com outra, saída 4×2 → colunas 0-1 com a 1ª cor, colunas 2-3 com a 2ª, todo alfa 255;
+     10. `planejarLote` com sprites `a`, `b` e `c` e arquivos `a.png`, `B.JPG`, `x.png` e `a.jpg` → `fazer` = [`a` com `a.jpg`], `faltando` = [`b`, `c`], `ignorados` = [`B.JPG`, `a.png`, `x.png`]. O nome compara exato (`B` ≠ `b`); só a extensão ignora maiúsculas. `ignorados` sai na ordem do `Array.prototype.sort()` padrão;
+     11. `lerImagem` com nome `foto.gif` → lança "Formato não suportado".
+  9. `README.md`: explicar `npm run tudo` (salvar as imagens em `entrada/` com o nome de `docs/prompts-sprites.md`) e `npm run simples`.
+- Verificação: `npm test` todo verde; `npm run simples` cria os 5 arquivos com os tamanhos acima; `npm run tudo` com `entrada/` vazia imprime `Prontos: 0 | Com erro: 0 | Faltando: 95 de 95` e sai com 0. **Apagar os arquivos gerados em `shared/assets/pixel/` depois de conferir** (eles entram quando o Hugo rodar de verdade).
+
 ### Fase 6 — Ideias de funcionalidades (backlog, sem ordem)
 
 Cada uma vira tarefa detalhada só quando o Hugo escolher.
@@ -474,7 +508,7 @@ Cada uma vira tarefa detalhada só quando o Hugo escolher.
 4. T10 → T11 → T12 (login completo; Hugo aprendendo)
 5. T20, T21
 6. T33, T34, T35, T37
-7. Fase 5 (arte), depois T13, T14 e Fase 6
+7. Fase 5 (arte): T47 primeiro, depois o Hugo gera a Fase A (T40) e a T41; depois T13, T14 e Fase 6
 
 ---
 
@@ -492,3 +526,5 @@ Cada uma vira tarefa detalhada só quando o Hugo escolher.
 | 10/12/2026 | — | Visão de arte do Hugo registrada: anime feito à mão, começa no chão com o celular, dorme às 22:00 e acorda no alarme, corpo evolui com o treino. Criada a bíblia de arte (tamanhos, poses, 4 físicos, todos os itens, prompts do Gemini). D4 revisada (personagem 48×64); D9, D10 e D11 novas; T40 e T41 atualizadas; T45, T45b e T46 novas; regra 10. Nenhum código alterado. | `docs/arte.md`, `docs/game-design.md`, `README.md`, `ORQUESTRACAO.md` |
 | 10/12/2026 | T46 | D10 = Resurrect 64. Script `tools/pixelize` (Node + pngjs): tira o fundo magenta, reduz para o tamanho exato, força a paleta e põe o objeto pisando na última linha. Executor apontou que o teste 2 da tarefa contradizia o algoritmo; o orquestrador corrigiu o texto. QA aprovado: 6 testes verdes, casos de borda (imagem menor que a tela, arredondamento) e teste ponta a ponta com PNG real. | `tools/pixelize/` |
 | 10/12/2026 | — | Commit `dd21f0c` na branch `melhorias-orquestracao-arte` com T04, T05, T01, T46, docs de arte/visão e os agentes. Nada enviado ao GitHub. | (todos acima) |
+| 10/12/2026 | — | Hugo não desenha pixel art: decisão D12 (1 quadro e animação pelo código, brilhos pelo código, arquivos simples por script, sem retoque obrigatório) e D13 em aberto (camadas de roupa e cabelo). Criados `tools/pixelize/sprites.json` (95 sprites com tamanho e pasta) e a tarefa T47 (`npm run tudo` e `npm run simples`). `docs/prompts-sprites.md` reescrito: prompts curtos, uma coisa por imagem, sem números para digitar. T40, T41 (passos 8 e 9) e ordem atualizados. | `ORQUESTRACAO.md`, `docs/prompts-sprites.md`, `docs/arte.md`, `tools/pixelize/sprites.json` |
+| 10/12/2026 | T47 | `npm run tudo` (lote pelo `sprites.json`, aceita PNG e JPG, avisa OK/ERRO/IGNORADO e o que falta) e `npm run simples` (noite_luz, sombra, lombadas, zzz, tons de pele). `pixelize` ganhou `--altura-objeto` (mesma escala do personagem em todas as poses) e `--preencher` (fundo do quarto). QA aprovado: 11 testes, os 5 arquivos simples conferidos pixel a pixel e um lote ponta a ponta com PNG, JPG, nome errado, arquivo corrompido e personagem largo demais. Obs.: com `x.jpg` e `x.png` juntos, vale o `.jpg`, e o outro aparece como IGNORADO. | `tools/pixelize/` |

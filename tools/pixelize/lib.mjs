@@ -1,3 +1,7 @@
+import path from 'node:path'
+import { PNG } from 'pngjs'
+import jpeg from 'jpeg-js'
+
 // Lê um texto com uma cor hex (6 dígitos, sem #) por linha.
 export function readHexPalette(texto) {
   const cores = []
@@ -50,41 +54,111 @@ export function isBackground(r, g, b, a, tolerancia) {
   return Math.sqrt(dr * dr + dg * dg + db * db) <= tolerancia
 }
 
-export function pixelize(imagem, { largura, altura, paleta, tolerancia = 100 }) {
+// Lê PNG ou JPG e devolve { width, height, data } (RGBA).
+export function lerImagem(buffer, nomeDoArquivo) {
+  const ext = path.extname(nomeDoArquivo).toLowerCase()
+  if (ext === '.png') {
+    const png = PNG.sync.read(buffer)
+    return { width: png.width, height: png.height, data: png.data }
+  }
+  if (ext === '.jpg' || ext === '.jpeg') {
+    const jpg = jpeg.decode(buffer, { useTArray: true })
+    return { width: jpg.width, height: jpg.height, data: jpg.data }
+  }
+  throw new Error('Formato não suportado: use PNG ou JPG.')
+}
+
+// Decide quais sprites têm arquivo na pasta de entrada.
+export function planejarLote(sprites, arquivos) {
+  const fazer = []
+  const faltando = []
+  const usados = new Set()
+  const ordenados = [...arquivos].sort()
+  for (const sprite of sprites) {
+    const achado = ordenados.find((arquivo) => {
+      const ext = path.extname(arquivo)
+      const nome = arquivo.slice(0, arquivo.length - ext.length)
+      return nome === sprite.nome && ['.png', '.jpg', '.jpeg'].includes(ext.toLowerCase())
+    })
+    if (achado === undefined) {
+      faltando.push(sprite.nome)
+    } else {
+      fazer.push({ sprite, arquivo: achado })
+      usados.add(achado)
+    }
+  }
+  const ignorados = arquivos.filter((arquivo) => !usados.has(arquivo)).sort()
+  return { fazer, faltando, ignorados }
+}
+
+export function pixelize(
+  imagem,
+  { largura, altura, paleta, tolerancia = 100, alturaObjeto, preencher = false },
+) {
+  if (alturaObjeto !== undefined && preencher) {
+    throw new Error('Use alturaObjeto ou preencher, não os dois.')
+  }
   const { width, height, data } = imagem
 
   // 1. fundo ou objeto
   const objeto = new Uint8Array(width * height)
-  let minX = width
-  let minY = height
-  let maxX = -1
-  let maxY = -1
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4
-      if (!isBackground(data[i], data[i + 1], data[i + 2], data[i + 3], tolerancia)) {
-        objeto[y * width + x] = 1
-        if (x < minX) minX = x
-        if (x > maxX) maxX = x
-        if (y < minY) minY = y
-        if (y > maxY) maxY = y
+  let caixaX
+  let caixaY
+  let caixaL
+  let caixaA
+  if (preencher) {
+    objeto.fill(1)
+    if (width / height > largura / altura) {
+      caixaA = height
+      caixaL = Math.round((height * largura) / altura)
+      caixaX = Math.floor((width - caixaL) / 2)
+      caixaY = 0
+    } else {
+      caixaL = width
+      caixaA = Math.round((width * altura) / largura)
+      caixaX = 0
+      caixaY = Math.floor((height - caixaA) / 2)
+    }
+  } else {
+    let minX = width
+    let minY = height
+    let maxX = -1
+    let maxY = -1
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4
+        if (!isBackground(data[i], data[i + 1], data[i + 2], data[i + 3], tolerancia)) {
+          objeto[y * width + x] = 1
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
       }
     }
-  }
 
-  // 2. caixa do objeto
-  if (maxX < 0) {
-    throw new Error('Nenhum objeto encontrado: a imagem é só fundo.')
+    // 2. caixa do objeto
+    if (maxX < 0) {
+      throw new Error('Nenhum objeto encontrado: a imagem é só fundo.')
+    }
+    caixaX = minX
+    caixaY = minY
+    caixaL = maxX - minX + 1
+    caixaA = maxY - minY + 1
   }
-  const caixaX = minX
-  const caixaY = minY
-  const caixaL = maxX - minX + 1
-  const caixaA = maxY - minY + 1
 
   // 3. escala e tamanho final
-  const s = Math.max(caixaL / largura, caixaA / altura)
+  const s =
+    alturaObjeto !== undefined
+      ? caixaA / alturaObjeto
+      : Math.max(caixaL / largura, caixaA / altura)
   const w = Math.max(1, Math.round(caixaL / s))
   const h = Math.max(1, Math.round(caixaA / s))
+  if (w > largura || h > altura) {
+    throw new Error(
+      `O objeto ficou com ${w}x${h} e não cabe em ${largura}x${altura}. Gere de novo com os braços mais junto ao corpo.`,
+    )
+  }
 
   // 5. tela toda transparente
   const saida = new Uint8Array(largura * altura * 4)

@@ -2,10 +2,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
-import { pixelize, readHexPalette } from './lib.mjs'
+import { lerImagem, pixelize, readHexPalette } from './lib.mjs'
 
 const USO = `Uso:
-  node pixelize.mjs <entrada.png> --largura <n> --altura <n> --saida <arquivo.png> [--paleta <arquivo.hex>] [--tolerancia <n>]`
+  node pixelize.mjs <entrada.png|jpg> --largura <n> --altura <n> --saida <arquivo.png> [--paleta <arquivo.hex>] [--tolerancia <n>] [--altura-objeto <n>] [--preencher]`
 
 function falhar(mensagem) {
   console.error(`Erro: ${mensagem}`)
@@ -20,8 +20,16 @@ function lerArgumentos(argv) {
     const arg = argv[i]
     if (arg.startsWith('--')) {
       const nome = arg.slice(2)
-      if (!['largura', 'altura', 'saida', 'paleta', 'tolerancia'].includes(nome)) {
+      if (
+        !['largura', 'altura', 'saida', 'paleta', 'tolerancia', 'altura-objeto', 'preencher'].includes(
+          nome,
+        )
+      ) {
         falhar(`opção desconhecida: ${arg}`)
+      }
+      if (nome === 'preencher') {
+        opcoes[nome] = true
+        continue
       }
       const valor = argv[i + 1]
       if (valor === undefined || valor.startsWith('--')) {
@@ -63,15 +71,29 @@ if (opcoes.tolerancia !== undefined) {
   }
 }
 
+let alturaObjeto
+if (opcoes['altura-objeto'] !== undefined) {
+  alturaObjeto = inteiroPositivo(opcoes['altura-objeto'], '--altura-objeto')
+}
+const preencher = opcoes.preencher === true
+
 const aqui = path.dirname(fileURLToPath(import.meta.url))
 const caminhoPaleta = opcoes.paleta ?? path.join(aqui, 'palettes', 'resurrect-64.hex')
 
 try {
   const paleta = readHexPalette(fs.readFileSync(caminhoPaleta, 'utf8'))
-  const imagem = PNG.sync.read(fs.readFileSync(entrada))
-  const resultado = pixelize(imagem, { largura, altura, paleta, tolerancia })
+  const imagem = lerImagem(fs.readFileSync(entrada), entrada)
+  const resultado = pixelize(imagem, {
+    largura,
+    altura,
+    paleta,
+    tolerancia,
+    alturaObjeto,
+    preencher,
+  })
   const png = new PNG({ width: resultado.width, height: resultado.height })
   png.data = Buffer.from(resultado.data)
+  fs.mkdirSync(path.dirname(opcoes.saida), { recursive: true })
   fs.writeFileSync(opcoes.saida, PNG.sync.write(png))
   console.log(`Salvo ${opcoes.saida} (${resultado.width}x${resultado.height})`)
 } catch (erro) {

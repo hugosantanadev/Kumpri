@@ -1,0 +1,608 @@
+{
+  "saida": "../../shared/assets/pixel",
+  "sprites": [
+    {
+      "nome": "quarto_base",
+      "pasta": "room",
+      "largura": 256,
+      "altura": 144,
+      "preencher": true
+    },
+    {
+      "nome": "janela_manha",
+      "pasta": "room",
+      "largura": 56,
+      "altura": 40
+    },
+    {
+      "nome": "janela_tarde",
+      "pasta": "room",
+      "largura": 56,
+      "altura": 40
+    },
+    {
+      "nome": "janela_por_do_sol",
+      "pasta": "room",
+      "largura": 56,
+      "altura": 40
+    },
+    {
+      "nome": "janela_noite",
+      "pasta": "room",
+      "largura": 56,
+      "altura": 40
+    },
+    {
+      "nome": "prateleira_lidos",
+      "pasta": "room",
+      "largura": 60,
+      "altura": 14
+    },
+    {
+      "nome": "computer_0_phone_setup",
+      "pasta": "equipment",
+      "largura": 36,
+      "altura": 12
+    },
+    {
+      "nome": "computer_old_laptop",
+      "pasta": "equipment",
+      "largura": 26,
+      "altura": 18
+    },
+    {
+      "nome": "computer_new_laptop",
+      "pasta": "equipment",
+      "largura": 28,
+      "altura": 18
+    },
+    {
+      "nome": "computer_desktop",
+      "pasta": "equipment",
+      "largura": 48,
+      "altura": 28
+    },
+    {
+      "nome": "desk_folding",
+      "pasta": "equipment",
+      "largura": 44,
+      "altura": 26
+    },
+    {
+      "nome": "desk_simple",
+      "pasta": "equipment",
+      "largura": 56,
+      "altura": 28
+    },
+    {
+      "nome": "desk_l_shaped",
+      "pasta": "equipment",
+      "largura": 76,
+      "altura": 30
+    },
+    {
+      "nome": "bed_0_mattress",
+      "pasta": "equipment",
+      "largura": 64,
+      "altura": 12
+    },
+    {
+      "nome": "bed_single",
+      "pasta": "equipment",
+      "largura": 68,
+      "altura": 26
+    },
+    {
+      "nome": "bed_cozy",
+      "pasta": "equipment",
+      "largura": 72,
+      "altura": 30
+    },
+    {
+      "nome": "bed_headboard",
+      "pasta": "equipment",
+      "largura": 76,
+      "altura": 44
+    },
+    {
+      "nome": "bookshelf_0_pile",
+      "pasta": "equipment",
+      "largura": 14,
+      "altura": 14
+    },
+    {
+      "nome": "shelf_wall",
+      "pasta": "equipment",
+      "largura": 40,
+      "altura": 14
+    },
+    {
+      "nome": "bookshelf_wood",
+      "pasta": "equipment",
+      "largura": 36,
+      "altura": 60
+    },
+    {
+      "nome": "bookshelf_double",
+      "pasta": "equipment",
+      "largura": 54,
+      "altura": 64
+    },
+    {
+      "nome": "gym_dumbbells",
+      "pasta": "equipment",
+      "largura": 22,
+      "altura": 8
+    },
+    {
+      "nome": "gym_bench",
+      "pasta": "equipment",
+      "largura": 46,
+      "altura": 22
+    },
+    {
+      "nome": "gym_rack",
+      "pasta": "equipment",
+      "largura": 52,
+      "altura": 60
+    },
+    {
+      "nome": "peace_cushion",
+      "pasta": "equipment",
+      "largura": 22,
+      "altura": 8
+    },
+    {
+      "nome": "peace_mat",
+      "pasta": "equipment",
+      "largura": 40,
+      "altura": 12
+    },
+    {
+      "nome": "peace_corner",
+      "pasta": "equipment",
+      "largura": 48,
+      "altura": 36
+    },
+    {
+      "nome": "organizer_boxes",
+      "pasta": "equipment",
+      "largura": 30,
+      "altura": 22
+    },
+    {
+      "nome": "organizer_dresser",
+      "pasta": "equipment",
+      "largura": 36,
+      "altura": 30
+    },
+    {
+      "nome": "organizer_wardrobe",
+      "pasta": "equipment",
+      "largura": 36,
+      "altura": 64
+    },
+    {
+      "nome": "mug_coffee",
+      "pasta": "decor",
+      "largura": 8,
+      "altura": 8
+    },
+    {
+      "nome": "plant_small",
+      "pasta": "decor",
+      "largura": 16,
+      "altura": 24
+    },
+    {
+      "nome": "poster_space",
+      "pasta": "decor",
+      "largura": 24,
+      "altura": 32
+    },
+    {
+      "nome": "lamp_desk",
+      "pasta": "decor",
+      "largura": 12,
+      "altura": 18
+    },
+    {
+      "nome": "rug_round",
+      "pasta": "decor",
+      "largura": 72,
+      "altura": 14
+    },
+    {
+      "nome": "beanbag_purple",
+      "pasta": "decor",
+      "largura": 30,
+      "altura": 22
+    },
+    {
+      "nome": "neon_sign",
+      "pasta": "decor",
+      "largura": 44,
+      "altura": 16
+    },
+    {
+      "nome": "chair_gamer",
+      "pasta": "decor",
+      "largura": 24,
+      "altura": 38
+    },
+    {
+      "nome": "aquarium_small",
+      "pasta": "decor",
+      "largura": 24,
+      "altura": 18
+    },
+    {
+      "nome": "pet_cat",
+      "pasta": "decor",
+      "largura": 20,
+      "altura": 14
+    },
+    {
+      "nome": "pet_cat_dormindo",
+      "pasta": "decor",
+      "largura": 20,
+      "altura": 14
+    },
+    {
+      "nome": "pet_dog",
+      "pasta": "decor",
+      "largura": 28,
+      "altura": 18
+    },
+    {
+      "nome": "pet_dog_dormindo",
+      "pasta": "decor",
+      "largura": 28,
+      "altura": 18
+    },
+    {
+      "nome": "school_backpack",
+      "pasta": "decor",
+      "largura": 16,
+      "altura": 18
+    },
+    {
+      "nome": "carnival_garland",
+      "pasta": "decor",
+      "largura": 72,
+      "altura": 18
+    },
+    {
+      "nome": "pumpkin_lantern",
+      "pasta": "decor",
+      "largura": 16,
+      "altura": 16
+    },
+    {
+      "nome": "xmas_tree",
+      "pasta": "decor",
+      "largura": 30,
+      "altura": 48
+    },
+    {
+      "nome": "coffee_ready",
+      "pasta": "decor",
+      "largura": 8,
+      "altura": 14
+    },
+    {
+      "nome": "frente_em_pe_slim",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 57
+    },
+    {
+      "nome": "chao_celular_slim",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "costas_mesa_slim",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 46
+    },
+    {
+      "nome": "lendo_slim",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "treinando_slim",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 57
+    },
+    {
+      "nome": "meditando_slim",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "acordando_slim",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 50
+    },
+    {
+      "nome": "comemorando_slim",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 63
+    },
+    {
+      "nome": "frente_em_pe_fit",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 57
+    },
+    {
+      "nome": "chao_celular_fit",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "costas_mesa_fit",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 46
+    },
+    {
+      "nome": "lendo_fit",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "treinando_fit",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 57
+    },
+    {
+      "nome": "meditando_fit",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "acordando_fit",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 50
+    },
+    {
+      "nome": "comemorando_fit",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 63
+    },
+    {
+      "nome": "frente_em_pe_athletic",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 57
+    },
+    {
+      "nome": "chao_celular_athletic",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "costas_mesa_athletic",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 46
+    },
+    {
+      "nome": "lendo_athletic",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "treinando_athletic",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 57
+    },
+    {
+      "nome": "meditando_athletic",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "acordando_athletic",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 50
+    },
+    {
+      "nome": "comemorando_athletic",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 63
+    },
+    {
+      "nome": "frente_em_pe_strong",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 57
+    },
+    {
+      "nome": "chao_celular_strong",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "costas_mesa_strong",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 46
+    },
+    {
+      "nome": "lendo_strong",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "treinando_strong",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 57
+    },
+    {
+      "nome": "meditando_strong",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 40
+    },
+    {
+      "nome": "acordando_strong",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 50
+    },
+    {
+      "nome": "comemorando_strong",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64,
+      "alturaObjeto": 63
+    },
+    {
+      "nome": "dormindo_fit",
+      "pasta": "character/body",
+      "largura": 48,
+      "altura": 64
+    },
+    {
+      "nome": "chest_wood_fechado",
+      "pasta": "ui",
+      "largura": 24,
+      "altura": 20
+    },
+    {
+      "nome": "chest_wood_aberto",
+      "pasta": "ui",
+      "largura": 24,
+      "altura": 20
+    },
+    {
+      "nome": "chest_silver_fechado",
+      "pasta": "ui",
+      "largura": 24,
+      "altura": 20
+    },
+    {
+      "nome": "chest_silver_aberto",
+      "pasta": "ui",
+      "largura": 24,
+      "altura": 20
+    },
+    {
+      "nome": "chest_gold_fechado",
+      "pasta": "ui",
+      "largura": 24,
+      "altura": 20
+    },
+    {
+      "nome": "chest_gold_aberto",
+      "pasta": "ui",
+      "largura": 24,
+      "altura": 20
+    },
+    {
+      "nome": "chest_legendary_fechado",
+      "pasta": "ui",
+      "largura": 24,
+      "altura": 20
+    },
+    {
+      "nome": "chest_legendary_aberto",
+      "pasta": "ui",
+      "largura": 24,
+      "altura": 20
+    },
+    {
+      "nome": "icon_coin",
+      "pasta": "ui",
+      "largura": 16,
+      "altura": 16
+    },
+    {
+      "nome": "icon_flame",
+      "pasta": "ui",
+      "largura": 16,
+      "altura": 16
+    },
+    {
+      "nome": "icon_gem",
+      "pasta": "ui",
+      "largura": 16,
+      "altura": 16
+    },
+    {
+      "nome": "icon_star",
+      "pasta": "ui",
+      "largura": 16,
+      "altura": 16
+    },
+    {
+      "nome": "icon_shield",
+      "pasta": "ui",
+      "largura": 16,
+      "altura": 16
+    },
+    {
+      "nome": "mascote",
+      "pasta": "brand",
+      "largura": 32,
+      "altura": 32
+    }
+  ]
+}

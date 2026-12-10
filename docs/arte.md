@@ -2,7 +2,16 @@
 
 Tudo o que precisa ser desenhado, com tamanho exato em pixels, estilo, poses, físicos e os prompts para gerar rascunhos com IA. Quem desenhar (o Hugo, uma IA ou um artista contratado) segue este arquivo. A visão do jogo está em [game-design.md](game-design.md).
 
-Situação: **planejado** (10/12/2026). A arte atual ainda é a de texto em `shared/src/game/pixel/art/`. A troca está nas tarefas T40 a T46 do `ORQUESTRACAO.md`.
+> **Para gerar a arte, siga [prompts-sprites.md](prompts-sprites.md).** É o passo a passo sem desenhar. Este arquivo é a referência completa por trás dele.
+>
+> **Plano sem desenho à mão (decisão D12, 10/12/2026).** Ele vale por cima do que este arquivo diz:
+> - **1 quadro por sprite.** As animações (respirar, piscar, chama, rabo, Zzz) são feitas pelo código do app (T41), não por arquivos com vários quadros.
+> - **Os brilhos da noite são feitos pelo código.** Não existem arquivos `_luz.png`.
+> - **Os arquivos simples saem de um script** (T47, `npm run simples`): `noite_luz`, `sombra_objeto`, `lombadas`, `zzz` e os tons de pele.
+> - **Sem retoque obrigatório.** O script reduz, força a paleta e põe cada imagem na pasta certa. Se o resultado ficar ruim, gere de novo no Gemini.
+> - **Cabelos, roupas e itens de cabeça ou acessório** (seção 4.5) ficam para depois da Fase A, na decisão D13.
+
+Situação: **planejado** (10/12/2026). A arte atual ainda é a de texto em `shared/src/game/pixel/art/`. A troca está nas tarefas T40 a T47 do `ORQUESTRACAO.md`.
 
 ---
 
