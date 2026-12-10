@@ -5,3 +5,9 @@ app:
   demo:
     email: demo@kumpri.app
     password: demo1234
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

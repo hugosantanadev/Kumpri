@@ -19,3 +19,9 @@ app:
     # A categoria em alta muda com a data; nos testes ela não paga, para as contas de moedas não dependerem do
     # dia em que rodam. O SpiceIT liga o bônus para testar o pagamento.
     trending-bonus: 0
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

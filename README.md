@@ -2,7 +2,9 @@
 
 App de produtividade com cara de jogo, para celular: tarefas da vida real (estudar, ler, treinar, dormir no horário) viram XP, moedas, elo ranqueado e dias seguidos, e o personagem sai de um colchão no chão até um quarto montado em pixel art. O app vai para a Google Play e a App Store; o site só divulga e guarda os textos legais.
 
-Como publicar, passo a passo: [docs/deploy.md](docs/deploy.md). O design do jogo: [docs/game-design.md](docs/game-design.md).
+Como publicar, passo a passo: [docs/deploy.md](docs/deploy.md). O design do jogo e as ideias guardadas: [docs/game-design.md](docs/game-design.md). A direção de arte e tudo o que precisa ser desenhado: [docs/arte.md](docs/arte.md).
+
+**A ideia em poucas linhas:** o personagem começa sentado no chão de um quarto vazio, mexendo no celular. Cada tarefa real cumprida rende moedas e XP: ele compra coisas para o quarto, fica mais forte conforme treina, sobe de cargo conforme estuda, dorme às 22:00 e acorda no alarme. O quarto é o placar da vida da pessoa, em pixel art com cara de anime feita à mão.
 
 ## O que dá para fazer
 
@@ -89,7 +91,7 @@ Navegador ─────────────────▶ (mesmo endereç
 - **App:** telas no Expo Router (abas Hoje, Evolução, Loja, Ranking e Perfil, mais as telas empilhadas), dados com TanStack Query, sessão com o refresh token no cofre do aparelho (cabeçalho `X-Client: mobile`), lembretes agendados como notificações locais para a semana.
 - **Erros:** Problem Details (RFC 9457) com um `code` estável, que o app traduz em mensagem.
 
-Detalhes: [docs/architecture.md](docs/architecture.md) (requisitos, regras, endpoints e decisões), [docs/domain-model.md](docs/domain-model.md) (tabelas) e [docs/api-examples.http](docs/api-examples.http) (requisições prontas). Com a API no ar, o Swagger fica em `/swagger-ui.html`.
+Detalhes: [docs/architecture.md](docs/architecture.md) (requisitos, regras, endpoints e decisões), [docs/domain-model.md](docs/domain-model.md) (tabelas) e [docs/api-examples.http](docs/api-examples.http) (requisições prontas). Com a API rodando no perfil `dev` (ou com `API_DOCS_ENABLED=true`), o Swagger fica em `/swagger-ui.html`.
 
 ## Sessão e privacidade
 
@@ -114,3 +116,5 @@ gasmtask/
 ## Identidade visual
 
 Pixel art original sobre fundo de papel, com paleta sóbria (inspirada na Sweetie 16) e cor viva só nos destaques: azul nas ações, verde de feito, amarelo de moeda, laranja de sequência. Fontes Pixelify Sans (títulos e números) e Atkinson Hyperlegible (texto). Cada sprite é uma grade de letras em `shared/src/game/pixel/art/`, desenhada como retângulos nítidos em SVG; o quarto posiciona cada item pelo `code` (`shared/src/game/pixel/room.ts`). Os ícones e a splash do app saem do mascote: `npm run icons` na pasta `mobile`.
+
+**Próxima arte (planejada):** quarto de 256×144 e personagem de 48×64, desenhados à mão em PNG com cara de anime, quatro físicos pela Força e dia, noite e sono. Especificação completa em [docs/arte.md](docs/arte.md).
