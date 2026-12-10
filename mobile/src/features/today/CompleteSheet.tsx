@@ -28,19 +28,21 @@ export function CompleteSheet({ occurrence, isToday, onClose }: Props) {
   )
 }
 
-/** Pede a foto pela câmera ou pela galeria; null quando a pessoa desiste ou nega a permissão. */
-async function pickPhoto(source: 'camera' | 'library'): Promise<ProofPhoto | null> {
+type PickResult = { kind: 'photo'; photo: ProofPhoto } | { kind: 'denied' } | { kind: 'canceled' }
+
+/** Pede a foto pela câmera ou pela galeria, separando "negou a permissão" de "desistiu". */
+async function pickPhoto(source: 'camera' | 'library'): Promise<PickResult> {
   const permission =
     source === 'camera'
       ? await ImagePicker.requestCameraPermissionsAsync()
       : await ImagePicker.requestMediaLibraryPermissionsAsync()
-  if (!permission.granted) return null
+  if (!permission.granted) return { kind: 'denied' }
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6 }
   const result =
     source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options)
-  if (result.canceled || !result.assets?.[0]) return null
+  if (result.canceled || !result.assets?.[0]) return { kind: 'canceled' }
   const asset = result.assets[0]
-  return { uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName }
+  return { kind: 'photo', photo: { uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName } }
 }
 
 function Content({ occurrence, isToday, onDone }: { occurrence: Occurrence; isToday: boolean; onDone: () => void }) {
@@ -54,12 +56,14 @@ function Content({ occurrence, isToday, onDone }: { occurrence: Occurrence; isTo
   const pending = occurrence.status === 'PENDING'
 
   async function withPhoto(source: 'camera' | 'library') {
-    const photo = await pickPhoto(source)
-    if (!photo) {
+    const picked = await pickPhoto(source)
+    if (picked.kind === 'canceled') return
+    if (picked.kind === 'denied') {
       setDenied(true)
       return
     }
     setDenied(false)
+    const { photo } = picked
     if (pending) complete.mutate({ occurrence, photo, optionId }, { onSuccess: onDone })
     else attach.mutate({ occurrence, photo }, { onSuccess: onDone })
   }

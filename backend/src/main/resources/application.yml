@@ -103,3 +103,9 @@ app:
       max-active-missions: 0
     pro:
       max-active-missions: 0
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}

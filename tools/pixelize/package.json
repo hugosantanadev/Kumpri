@@ -1,0 +1,15 @@
+{
+  "name": "kumpri-pixelize",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "pixelize": "node pixelize.mjs",
+    "tudo": "node lote.mjs",
+    "simples": "node simples.mjs"
+  },
+  "dependencies": {
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  }
+}

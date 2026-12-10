@@ -28,10 +28,11 @@ services:
       JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no arquivo .env (veja .env.example)}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       STORAGE_DIR: /app/data
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
     volumes:
       - proofs:/app/data   # fotos de prova sobrevivem a rebuilds do container
     ports:
-      - "8080:8080" # API e Swagger direto, sem passar pelo Nginx
+      - "8080:8080" # API direto, sem passar pelo Nginx (Swagger só com API_DOCS_ENABLED=true)
     depends_on:
       db:
         condition: service_healthy

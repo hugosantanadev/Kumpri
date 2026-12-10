@@ -13,6 +13,8 @@ Para depois: o escritório como segundo cenário (depois do Júnior), o tutorial
 - **Vlogger Go Viral** (Tapps Games): o estúdio é a tela principal e o retrato do progresso; o equipamento tem função (melhora o vídeo) e a decoração é estilo; o assunto em alta rende mais; um café voador dá um impulso curto.
 - **Finch**: o bichinho cresce em fases conforme a pessoa se cuida; com o dia completo ele sai numa aventura e volta com uma história; jornadas prontas tiram a pessoa da tela vazia; o tom é gentil, nada morre.
 
+**Direção de arte** (decidida pelo Hugo em 10/12/2026): pixel art com cara de anime, feita à mão, bonita e caprichada, como de um artista profissional. Nada de visual genérico ou com cara de IA, e nada copiado do Vlogger Go Viral: pegamos a ideia, não o desenho. Tamanhos, poses, físicos e a lista de tudo o que precisa ser desenhado: [arte.md](arte.md).
+
 O que não copiamos: pagar para avançar (multiplicadores, toque automático, moedas à venda) e moeda por toque. Moeda e XP só vêm de tarefa real; dinheiro compra estilo, nunca progresso. E, ao contrário do Finch, o Kumpri mantém estatísticas fortes.
 
 ## O loop
@@ -30,7 +32,7 @@ semana ──▶ baú e elo          estação ──▶ eventos com itens que s
 
 A tela Hoje abre com o quarto do personagem. Ele é o menu e o placar ao mesmo tempo: quem abre o app vê de cara o quanto já evoluiu.
 
-**Começar do zero.** No primeiro dia o quarto tem um colchão no chão e um celular com teclado e mouse. Mais nada.
+**Começar do zero.** No primeiro dia o quarto tem um colchão no chão e um celular com teclado e mouse. Mais nada. O personagem começa **sentado no chão, mexendo no celular**; conforme a pessoa evolui, o quarto se enche e ele muda junto (corpo, roupa, o que faz no quarto).
 
 **Melhorias** (equipamento) são trilhas de três degraus. Cada degrau substitui o anterior e rende moedas a mais em toda tarefa concluída da categoria ligada a ele: +1 no primeiro degrau, +2 no segundo, +3 no terceiro. Só dá para comprar o próximo degrau.
 
@@ -46,7 +48,7 @@ A tela Hoje abre com o quarto do personagem. Ele é o menu e o placar ao mesmo t
 
 **Decoração** (pôster, planta, tapete, neon, aquário, pufe, cadeira, luminária, caneca) não dá bônus: é estilo, e a pessoa escolhe o que vai para o quarto.
 
-**Hora do dia.** A janela mostra o céu do período e, à noite, o quarto escurece e a luminária acende.
+**Hora do dia.** A janela mostra o céu do período e, à noite, o quarto escurece e a luminária acende. Na hora de dormir o personagem deita, e no alarme ele acorda (seção 8).
 
 **Visual.** Paleta mais sóbria, com cor viva só nos destaques (moedas, sequência, ação principal), e **modo noturno**: automático (segue o sistema), claro ou escuro, escolhido no perfil.
 
@@ -111,6 +113,18 @@ O Kindle não tem API pública de progresso de leitura; o registro é feito pela
 
 - **Desafios de hábito.** Dos três desafios do dia, dois são hábitos simples que a pessoa marca com "Fiz": ficar 15 minutos sem celular, uma pausa em silêncio, ler um versículo, beber água, aprender algo novo, caminhar, anotar uma gratidão. O terceiro continua vindo das tarefas e se cumpre sozinho.
 - **Diário de fotos.** Toda foto de prova fica num diário dia a dia (o treino, o estudo, a leitura), para ver a evolução ao longo do tempo. As três últimas aparecem no topo da Evolução.
+
+## 8. Dia, noite e sono (planejado)
+
+Ideia do Hugo (10/12/2026): o quarto vive no relógio da pessoa.
+
+- **Dormir:** às **22:00** (padrão, que a pessoa pode mudar no perfil) as luzes apagam e o personagem deita na cama do degrau atual, ou no colchão do chão no começo do jogo.
+- **Acordar:** no **horário do alarme** que a pessoa escolher, a janela mostra a manhã, o personagem se espreguiça e levanta.
+- **Entre um e outro:** abrir o app mostra o quarto escuro com ele dormindo. As tarefas continuam funcionando normalmente; o sono é só visual.
+- **Com a saída da noite:** se o dia foi cumprido antes da hora de dormir, o personagem sai e o quarto fica vazio, com um bilhete na mesa ("Fui à biblioteca"). Na hora de dormir ele já está de volta na cama, e o presente aparece de manhã, como hoje.
+- **Treino:** quando a pessoa conclui uma tarefa de Exercício, o personagem aparece treinando por alguns segundos, com a roupa de treino que mostra o físico (seção 2).
+
+A decisão D9 do `ORQUESTRACAO.md` define se o alarme é só visual ou também toca uma notificação no celular. As tarefas são a T45 e a T45b.
 
 ## Monetização (depois)
 
